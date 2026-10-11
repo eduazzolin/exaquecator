@@ -7,6 +7,7 @@ import {
   Calendar, 
   Pill, 
   ChevronDown, 
+  ChevronUp,
   Sparkles, 
   AlertTriangle, 
   FileText, 
@@ -28,14 +29,14 @@ export const RecentEpisodesFeed: React.FC<RecentEpisodesFeedProps> = ({
 }) => {
   const { deleteCrisis } = useData();
   const [expandedCrisisId, setExpandedCrisisId] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const [lightboxData, setLightboxData] = useState<{ images: string[]; index: number; title: string } | null>(null);
 
   // Sort descending by date
-  const sortedCrises = [...crises]
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 5);
+  const allSortedCrises = [...crises].sort((a, b) => b.date.localeCompare(a.date));
+  const sortedCrises = showAll ? allSortedCrises : allSortedCrises.slice(0, 5);
 
-  if (sortedCrises.length === 0) return null;
+  if (allSortedCrises.length === 0) return null;
 
   const toggleExpand = (crisisId: string) => {
     setExpandedCrisisId(prev => (prev === crisisId ? null : crisisId));
@@ -59,7 +60,9 @@ export const RecentEpisodesFeed: React.FC<RecentEpisodesFeedProps> = ({
           Últimos Episódios Registrados
         </h3>
         <span className="text-[11px] text-[var(--text-muted)]">
-          {crises.length} {crises.length === 1 ? 'registro' : 'registros'} no total
+          {allSortedCrises.length > 5 && !showAll
+            ? `Mostrando 5 de ${allSortedCrises.length} registros`
+            : `${allSortedCrises.length} ${allSortedCrises.length === 1 ? 'registro' : 'registros'} no total`}
         </span>
       </div>
 
@@ -296,6 +299,29 @@ export const RecentEpisodesFeed: React.FC<RecentEpisodesFeedProps> = ({
           );
         })}
       </div>
+
+      {/* Botão de Ver Todos / Mostrar Menos */}
+      {allSortedCrises.length > 5 && (
+        <div className="pt-1">
+          <button
+            type="button"
+            onClick={() => setShowAll(!showAll)}
+            className="w-full py-2 px-3 rounded-xl border border-[var(--card-border)] bg-[var(--bg-secondary)] hover:bg-[var(--card-bg)] hover:border-[var(--card-border-hover)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            {showAll ? (
+              <>
+                <ChevronUp className="w-3.5 h-3.5" />
+                <span>Mostrar menos (apenas os 5 mais recentes)</span>
+              </>
+            ) : (
+              <>
+                <ChevronDown className="w-3.5 h-3.5" />
+                <span>Ver todos os {allSortedCrises.length} episódios (+{allSortedCrises.length - 5})</span>
+              </>
+            )}
+          </button>
+        </div>
+      )}
 
       {/* Modal de Zoom da Imagem (Lightbox) */}
       <ImageLightboxModal

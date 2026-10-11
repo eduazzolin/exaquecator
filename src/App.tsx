@@ -25,6 +25,7 @@ export const App: React.FC = () => {
   const [selectedCalendarDay, setSelectedCalendarDay] = useState<string | null>(null);
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [isFormExpanded, setIsFormExpanded] = useState(false);
 
   // Theme state (inspired by budgeter)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -57,6 +58,7 @@ export const App: React.FC = () => {
 
   const handleSelectDateForEdit = (date: string) => {
     setSelectedDate(date);
+    setIsFormExpanded(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -101,7 +103,7 @@ export const App: React.FC = () => {
       />
 
       {/* Main Container */}
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 flex-1 w-full space-y-6">
+      <main className="max-w-3xl lg:max-w-6xl mx-auto px-4 sm:px-6 pt-6 flex-1 w-full space-y-6">
         
         {/* VIEW 1: DIÁRIO (REGISTRO DIRETO E LIMPO NA TELA + CALENDÁRIO COM CORES + HISTÓRICO) */}
         {activeTab === 'timeline' && (
@@ -114,23 +116,32 @@ export const App: React.FC = () => {
               <CrisisForm
                 selectedDate={selectedDate}
                 onDateChange={setSelectedDate}
+                isExpanded={isFormExpanded}
+                onToggleExpand={setIsFormExpanded}
               />
 
-              {/* 2. Calendário Interativo com Cores por Tipo de Crise e Micro-KPIs */}
-              <CalendarView
-                crises={crises}
-                selectedDate={selectedDate}
-                selectedCalendarDay={selectedCalendarDay}
-                onSelectCalendarDay={setSelectedCalendarDay}
-                onSelectDate={setSelectedDate}
-                onEditInForm={handleSelectDateForEdit}
-              />
+              {/* 2. Calendário e Feed de Episódios Lado a Lado na Web */}
+              <div className={`grid grid-cols-1 ${crises.length > 0 ? 'lg:grid-cols-12' : ''} gap-6 items-start`}>
+                <div className={crises.length > 0 ? 'lg:col-span-7' : 'w-full'}>
+                  <CalendarView
+                    crises={crises}
+                    selectedDate={selectedDate}
+                    selectedCalendarDay={selectedCalendarDay}
+                    onSelectCalendarDay={setSelectedCalendarDay}
+                    onSelectDate={setSelectedDate}
+                    onEditInForm={handleSelectDateForEdit}
+                  />
+                </div>
 
-              {/* 3. Feed dos Últimos Episódios */}
-              <RecentEpisodesFeed
-                crises={crises}
-                onEditEpisode={handleSelectDateForEdit}
-              />
+                {crises.length > 0 && (
+                  <div className="lg:col-span-5">
+                    <RecentEpisodesFeed
+                      crises={crises}
+                      onEditEpisode={handleSelectDateForEdit}
+                    />
+                  </div>
+                )}
+              </div>
 
             </div>
           )

@@ -14,12 +14,27 @@ import { Plus, Minus, Pill, Save, Check, X, Trash2, CheckCircle2, ChevronDown, C
 interface CrisisFormProps {
   selectedDate: string;
   onDateChange: (date: string) => void;
+  isExpanded?: boolean;
+  onToggleExpand?: (expanded: boolean) => void;
 }
 
 export const CrisisForm: React.FC<CrisisFormProps> = ({
   selectedDate,
-  onDateChange
+  onDateChange,
+  isExpanded: isExpandedProp,
+  onToggleExpand
 }) => {
+  const [internalExpanded, setInternalExpanded] = useState(false);
+  const isFormExpanded = isExpandedProp !== undefined ? isExpandedProp : internalExpanded;
+
+  const setExpanded = (expanded: boolean) => {
+    if (onToggleExpand) {
+      onToggleExpand(expanded);
+    } else {
+      setInternalExpanded(expanded);
+    }
+  };
+
   const { 
     crises, 
     addCrisis, 
@@ -250,6 +265,7 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
       } else {
         await addCrisis(recordData);
       }
+      setExpanded(false);
     } catch (err) {
       console.error('Error saving crisis:', err);
     } finally {
@@ -261,6 +277,7 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
     if (!existingCrisis) return;
     if (window.confirm(`Deseja excluir o registro do dia ${formatDateFull(selectedDate)}?`)) {
       await deleteCrisis(existingCrisis.id);
+      setExpanded(false);
     }
   };
 
@@ -268,6 +285,7 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
     if (existingCrisis) {
       if (window.confirm('Marcar este dia como "Sem Dor" (remover registro)?')) {
         await deleteCrisis(existingCrisis.id);
+        setExpanded(false);
       }
     }
   };
@@ -277,34 +295,11 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
       <div className="flex items-center justify-between flex-wrap gap-2">
         <label className="text-[11px] font-bold tracking-wider text-[var(--text-secondary)] uppercase flex items-center gap-1.5">
           <Camera className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-          <span>Fotos & Anexos</span>
+          <span>Fotos &amp; Anexos</span>
           <span className="text-[10px] text-[var(--text-muted)] font-normal">
             ({images.length}/3)
           </span>
         </label>
-
-        {images.length < 3 && !isCompressingImage && (
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => cameraInputRef.current?.click()}
-              className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-[var(--card-bg)] border border-dashed border-[var(--card-border)] cursor-pointer"
-              title="Tirar foto ou escolher da câmera"
-            >
-              <Camera className="w-3.5 h-3.5 text-sky-500" />
-              <span>Tirar Foto</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => galleryInputRef.current?.click()}
-              className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-[var(--card-bg)] border border-dashed border-[var(--card-border)] cursor-pointer"
-              title="Escolher foto existente da galeria"
-            >
-              <ImageIcon className="w-3.5 h-3.5 text-violet-500" />
-              <span>Galeria</span>
-            </button>
-          </div>
-        )}
       </div>
 
       {isCompressingImage && (
@@ -397,6 +392,78 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
 
   const currentColor = intensity !== null ? getIntensityColor(intensity) : null;
 
+  // Estado colapsado inicial com botão de Registrar ou Editar
+  if (!isFormExpanded) {
+    return (
+      <div
+        className={`p-4 sm:p-5 rounded-2xl shadow-sm transition-all duration-200 border flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 ${
+          existingCrisis
+            ? 'bg-amber-500/[0.04] dark:bg-amber-500/[0.07] border-amber-500/40 ring-1 ring-amber-500/25 shadow-md shadow-amber-500/5'
+            : 'glass border-[var(--card-border)]'
+        }`}
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Seletor de Data */}
+          <div>
+            <MiniDatePicker
+              value={selectedDate}
+              onChange={onDateChange}
+            />
+          </div>
+
+          {/* Resumo ou Status do Dia */}
+          {existingCrisis ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1.5">
+                <span>
+                  {existingCrisis.type === 'presenca' ? '🌀' : existingCrisis.type === 'dor' ? '💥' : existingCrisis.type === 'aura' ? '✨' : '🍀'}
+                </span>
+                <span className="capitalize">{existingCrisis.type || 'Episódio'}</span>
+                {existingCrisis.intensity !== null && existingCrisis.intensity !== undefined && (
+                  <span className="opacity-80">({existingCrisis.intensity}/10)</span>
+                )}
+              </span>
+
+              {existingCrisis.medicationsTaken && existingCrisis.medicationsTaken.length > 0 && (
+                <span className="text-xs px-2 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center gap-1 font-medium">
+                  💊 {existingCrisis.medicationsTaken.length} {existingCrisis.medicationsTaken.length === 1 ? 'remédio' : 'remédios'}
+                </span>
+              )}
+            </div>
+          ) : (
+            <span className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-500/60 inline-block" />
+              Nenhum registro para esta data
+            </span>
+          )}
+        </div>
+
+        {/* Botão de Ação: Registrar ou Editar */}
+        <div className="flex items-center gap-2 self-stretch sm:self-auto">
+          {existingCrisis ? (
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-all flex items-center justify-center gap-2 shadow-sm shadow-amber-500/20 active:scale-95 cursor-pointer"
+            >
+              <Pencil className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>Editar Registro</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold btn btn-primary transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer shadow-sm"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>Registrar Episódio</span>
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className={`p-5 sm:p-7 space-y-6 sm:space-y-7 rounded-2xl shadow-sm transition-all duration-200 border ${
@@ -418,7 +485,7 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
         </div>
       )}
       
-      {/* 1. Barra Superior: Data, Período e Status */}
+      {/* 1. Barra Superior: Data, Período, Status e Botão Recolher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-5 sm:pb-6 border-b border-[var(--card-border)]">
         <div className="flex flex-wrap items-center gap-3">
           {/* Seletor de Data */}
@@ -452,9 +519,9 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
           </div>
         </div>
 
-        {/* Status / Ação Rápida */}
-        {!existingCrisis && (
-          <div className="flex items-center gap-2 self-start sm:self-center">
+        {/* Status / Ações Rápidas */}
+        <div className="flex items-center gap-2 self-start sm:self-center">
+          {!existingCrisis && (
             <button
               type="button"
               onClick={handleMarkPainFree}
@@ -462,8 +529,18 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
             >
               <CheckCircle2 className="w-3.5 h-3.5" /> Dia Livre de Dor
             </button>
-          </div>
-        )}
+          )}
+
+          <button
+            type="button"
+            onClick={() => setExpanded(false)}
+            className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-2.5 py-1.5 rounded-xl border border-[var(--card-border)] hover:bg-[var(--bg-secondary)] transition-all flex items-center gap-1 cursor-pointer"
+            title="Recolher formulário"
+          >
+            <ChevronUp className="w-3.5 h-3.5" />
+            <span>Recolher</span>
+          </button>
+        </div>
       </div>
 
       {/* Formulário Principal Direto na Tela */}
@@ -927,11 +1004,12 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
           </div>
         )}
 
-        {/* Inputs para Câmera e Galeria com seletor nativo seguro (sem forçar capture para não derrubar memória no Android) */}
+        {/* Input da Câmera abre direto a câmera traseira (capture); Galeria usa o seletor nativo sem capture */}
         <input
           ref={cameraInputRef}
           type="file"
           accept="image/*"
+          capture="environment"
           onChange={handleFileChange}
           className="hidden"
         />
@@ -956,6 +1034,14 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setExpanded(false)}
+              className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--card-border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)] transition-all cursor-pointer"
+            >
+              Cancelar
+            </button>
+
             {existingCrisis && (
               <button
                 type="button"

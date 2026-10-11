@@ -32,7 +32,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 bg-[var(--card-bg)]/90 backdrop-blur-md border-b border-[var(--card-border)] transition-colors">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 h-15 py-3 flex items-center justify-between gap-4">
+      <div className="max-w-4xl lg:max-w-6xl mx-auto px-4 sm:px-6 h-15 py-3 flex items-center justify-between gap-4">
         
         {/* Brand Logo & Name */}
         <div 

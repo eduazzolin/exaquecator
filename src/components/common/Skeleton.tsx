@@ -18,166 +18,114 @@ export const Skeleton: React.FC<SkeletonProps> = ({ className = '', style }) => 
 export const TimelineSkeleton: React.FC = () => {
   return (
     <div className="space-y-6 animate-in">
-      {/* 1. Bloco Formulário de Registro Rápido */}
-      <div className="glass p-5 sm:p-6 space-y-5">
-        {/* Top bar: Mini Date Picker & Status */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Skeleton className="w-8 h-8 rounded-lg" />
-            <Skeleton className="h-5 w-36 sm:w-44" />
-          </div>
-          <Skeleton className="h-6 w-24 sm:w-28 rounded-full" />
+      {/* 1. Bloco de Registro Rápido (Colapsado) */}
+      <div className="glass p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-8 w-36 rounded-md" />
+          <Skeleton className="h-5 w-44 rounded-md" />
         </div>
+        <Skeleton className="h-9 w-36 rounded-xl" />
+      </div>
 
-        {/* Tipo de Episódio */}
-        <div className="space-y-2">
-          <Skeleton className="h-3 w-32 rounded" />
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-            <div className="h-[74px] p-3 rounded-lg border border-[var(--card-border)] bg-[var(--bg-secondary)] flex flex-col items-center justify-center gap-2">
-              <Skeleton className="w-6 h-6 rounded-full" />
-              <Skeleton className="h-3.5 w-16" />
+      {/* 2 e 3. Calendário e Feed de Últimos Episódios lado a lado na web */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Calendário */}
+        <div className="lg:col-span-7 glass p-5 sm:p-6 space-y-4">
+          {/* Top bar: Mês, Setas de Navegação e Micro-KPIs */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
+            <div className="flex items-center gap-2">
+              <Skeleton className="w-8 h-8 rounded-lg" />
+              <Skeleton className="h-6 w-36" />
+              <div className="flex items-center gap-1 ml-2">
+                <Skeleton className="w-7 h-7 rounded-md" />
+                <Skeleton className="w-7 h-7 rounded-md" />
+              </div>
             </div>
-            <div className="h-[74px] p-3 rounded-lg border border-[var(--card-border)] bg-[var(--bg-secondary)] flex flex-col items-center justify-center gap-2">
-              <Skeleton className="w-6 h-6 rounded-full" />
-              <Skeleton className="h-3.5 w-12" />
-            </div>
-            <div className="h-[74px] p-3 rounded-lg border border-[var(--card-border)] bg-[var(--bg-secondary)] flex flex-col items-center justify-center gap-2">
-              <Skeleton className="w-6 h-6 rounded-full" />
-              <Skeleton className="h-3.5 w-12" />
-            </div>
-            <div className="h-[74px] p-3 rounded-lg border border-[var(--card-border)] bg-[var(--bg-secondary)] flex flex-col items-center justify-center gap-2">
-              <Skeleton className="w-6 h-6 rounded-full" />
-              <Skeleton className="h-3.5 w-14" />
+
+            {/* Micro-KPIs */}
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-6 w-28 rounded-md" />
+              <Skeleton className="h-6 w-24 rounded-md" />
             </div>
           </div>
+
+          {/* Dias da semana */}
+          <div className="grid grid-cols-7 gap-1 sm:gap-1.5 pt-1">
+            {Array.from({ length: 7 }).map((_, i) => (
+              <div key={i} className="flex justify-center py-1">
+                <Skeleton className="h-3.5 w-7 rounded" />
+              </div>
+            ))}
+          </div>
+
+          {/* Grade de 35 células do calendário */}
+          <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+            {Array.from({ length: 35 }).map((_, i) => (
+              <div
+                key={i}
+                className="aspect-square rounded-lg border border-[var(--card-border)] bg-[var(--bg-secondary)] p-1.5 flex flex-col justify-between"
+              >
+                <div className="flex justify-between items-start">
+                  <Skeleton className="h-3 w-4 rounded" />
+                  {i % 4 === 0 && <Skeleton className="h-2 w-2 rounded-full" />}
+                </div>
+                {i % 5 === 1 && (
+                  <div className="flex justify-center">
+                    <Skeleton className="h-2.5 w-5 rounded-full" />
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Legenda do Calendário */}
+          <div className="flex items-center justify-center flex-wrap gap-4 pt-2 border-t border-[var(--card-border)]">
+            <div className="flex items-center gap-1.5">
+              <Skeleton className="w-2.5 h-2.5 rounded-full" />
+              <Skeleton className="h-3 w-16 rounded" />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Skeleton className="w-2.5 h-2.5 rounded-full" />
+              <Skeleton className="h-3 w-12 rounded" />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Skeleton className="w-2.5 h-2.5 rounded-full" />
+              <Skeleton className="h-3 w-12 rounded" />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Skeleton className="w-2.5 h-2.5 rounded-full" />
+              <Skeleton className="h-3 w-20 rounded" />
+            </div>
+          </div>
         </div>
 
-        {/* Remédios Rápidos */}
-        <div className="space-y-2">
+        {/* Feed de Últimos Episódios */}
+        <div className="lg:col-span-5 glass p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <Skeleton className="h-3 w-36 rounded" />
+            <div className="flex items-center gap-2">
+              <Skeleton className="w-4 h-4 rounded" />
+              <Skeleton className="h-4 w-44 rounded" />
+            </div>
             <Skeleton className="h-3 w-16 rounded" />
           </div>
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Skeleton className="h-8 w-24 rounded-full" />
-            <Skeleton className="h-8 w-28 rounded-full" />
-            <Skeleton className="h-8 w-20 rounded-full" />
-            <Skeleton className="h-8 w-32 rounded-full" />
-            <Skeleton className="h-8 w-16 rounded-full" />
-          </div>
-        </div>
 
-        {/* Observações / Descrição */}
-        <div className="space-y-2">
-          <Skeleton className="h-3 w-28 rounded" />
-          <Skeleton className="h-16 w-full rounded-lg" />
-        </div>
-
-        {/* Detalhes Opcionais (Seção retrátil) */}
-        <div className="pt-1">
-          <Skeleton className="h-8 w-44 rounded-md" />
-        </div>
-
-        {/* Botão Salvar Registro */}
-        <Skeleton className="h-11 w-full rounded-lg" />
-      </div>
-
-      {/* 2. Bloco Calendário com Micro-KPIs */}
-      <div className="glass p-5 sm:p-6 space-y-4">
-        {/* Top bar: Mês, Setas de Navegação e Micro-KPIs */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
-          <div className="flex items-center gap-2">
-            <Skeleton className="w-8 h-8 rounded-lg" />
-            <Skeleton className="h-6 w-36" />
-            <div className="flex items-center gap-1 ml-2">
-              <Skeleton className="w-7 h-7 rounded-md" />
-              <Skeleton className="w-7 h-7 rounded-md" />
-            </div>
-          </div>
-
-          {/* Micro-KPIs */}
-          <div className="flex items-center gap-2">
-            <Skeleton className="h-6 w-28 rounded-md" />
-            <Skeleton className="h-6 w-24 rounded-md" />
-          </div>
-        </div>
-
-        {/* Dias da semana */}
-        <div className="grid grid-cols-7 gap-1 sm:gap-1.5 pt-1">
-          {Array.from({ length: 7 }).map((_, i) => (
-            <div key={i} className="flex justify-center py-1">
-              <Skeleton className="h-3.5 w-7 rounded" />
-            </div>
-          ))}
-        </div>
-
-        {/* Grade de 35 células do calendário */}
-        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
-          {Array.from({ length: 35 }).map((_, i) => (
-            <div
-              key={i}
-              className="aspect-square rounded-lg border border-[var(--card-border)] bg-[var(--bg-secondary)] p-1.5 flex flex-col justify-between"
-            >
-              <div className="flex justify-between items-start">
-                <Skeleton className="h-3 w-4 rounded" />
-                {i % 4 === 0 && <Skeleton className="h-2 w-2 rounded-full" />}
-              </div>
-              {i % 5 === 1 && (
-                <div className="flex justify-center">
-                  <Skeleton className="h-2.5 w-5 rounded-full" />
+          <div className="space-y-2.5">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div
+                key={i}
+                className="p-3.5 rounded-md border border-[var(--card-border)] bg-[var(--bg-secondary)] flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3">
+                  <Skeleton className="w-8 h-8 rounded-full" />
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-3.5 w-32 sm:w-48 rounded" />
+                    <Skeleton className="h-3 w-24 sm:w-36 rounded" />
+                  </div>
                 </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {/* Legenda do Calendário */}
-        <div className="flex items-center justify-center flex-wrap gap-4 pt-2 border-t border-[var(--card-border)]">
-          <div className="flex items-center gap-1.5">
-            <Skeleton className="w-2.5 h-2.5 rounded-full" />
-            <Skeleton className="h-3 w-16 rounded" />
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Skeleton className="w-2.5 h-2.5 rounded-full" />
-            <Skeleton className="h-3 w-12 rounded" />
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Skeleton className="w-2.5 h-2.5 rounded-full" />
-            <Skeleton className="h-3 w-12 rounded" />
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Skeleton className="w-2.5 h-2.5 rounded-full" />
-            <Skeleton className="h-3 w-20 rounded" />
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Bloco Feed de Últimos Episódios */}
-      <div className="glass p-5 sm:p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Skeleton className="w-4 h-4 rounded" />
-            <Skeleton className="h-4 w-44 rounded" />
-          </div>
-          <Skeleton className="h-3 w-16 rounded" />
-        </div>
-
-        <div className="space-y-2.5">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div
-              key={i}
-              className="p-3.5 rounded-md border border-[var(--card-border)] bg-[var(--bg-secondary)] flex items-center justify-between gap-3"
-            >
-              <div className="flex items-center gap-3">
-                <Skeleton className="w-8 h-8 rounded-full" />
-                <div className="space-y-1.5">
-                  <Skeleton className="h-3.5 w-32 sm:w-48 rounded" />
-                  <Skeleton className="h-3 w-24 sm:w-36 rounded" />
-                </div>
+                <Skeleton className="h-6 w-16 rounded-full" />
               </div>
-              <Skeleton className="h-6 w-16 rounded-full" />
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </div>
