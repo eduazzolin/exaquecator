@@ -3,9 +3,9 @@ import { CrisisRecord } from '../../types';
 import { IntensityBadge } from '../common/IntensityBadge';
 import { formatDateFull, getDaysSinceLastCrisis } from '../../utils/dateUtils';
 import { formatPeriod } from '../../utils/constants';
-import { 
-  ChevronLeft, 
-  ChevronRight, 
+import {
+  ChevronLeft,
+  ChevronRight,
   Calendar as CalendarIcon,
   Edit3,
   Trash2,
@@ -16,20 +16,18 @@ import {
   FileText,
   CheckCircle2,
   Clock,
-  X,
-  Camera
+  X
 } from 'lucide-react';
-import { ImageLightboxModal } from '../common/ImageLightboxModal';
-import { 
-  startOfMonth, 
-  endOfMonth, 
-  startOfWeek, 
-  endOfWeek, 
-  eachDayOfInterval, 
-  isSameMonth, 
-  isSameDay, 
-  format, 
-  addMonths, 
+import {
+  startOfMonth,
+  endOfMonth,
+  startOfWeek,
+  endOfWeek,
+  eachDayOfInterval,
+  isSameMonth,
+  isSameDay,
+  format,
+  addMonths,
   subMonths,
   parseISO
 } from 'date-fns';
@@ -45,9 +43,9 @@ interface CalendarViewProps {
   onEditInForm: (date: string) => void;
 }
 
-export const CalendarView: React.FC<CalendarViewProps> = ({ 
-  crises, 
-  selectedDate, 
+export const CalendarView: React.FC<CalendarViewProps> = ({
+  crises,
+  selectedDate,
   selectedCalendarDay: controlledSelectedCalendarDay,
   onSelectCalendarDay,
   onSelectDate,
@@ -56,10 +54,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const { deleteCrisis } = useData();
 
   const [internalSelectedDay, setInternalSelectedDay] = useState<string | null>(null);
-  const [selectedDayImageIndex, setSelectedDayImageIndex] = useState<number | null>(null);
 
-  const selectedCalendarDay = controlledSelectedCalendarDay !== undefined 
-    ? controlledSelectedCalendarDay 
+  const selectedCalendarDay = controlledSelectedCalendarDay !== undefined
+    ? controlledSelectedCalendarDay
     : internalSelectedDay;
 
   const setSelectedCalendarDay = (day: string | null) => {
@@ -182,7 +179,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         {/* Micro-KPIs Grid (including Dias desde a última crise) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {/* KPI 1: Dias desde a última crise */}
-          <div 
+          <div
             className="p-2.5 rounded-md bg-[var(--bg-secondary)] border border-[var(--card-border)] text-center flex flex-col justify-between"
             title="Dias decorridos desde a última crise registrada"
           >
@@ -196,7 +193,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 ? 'text-amber-500'
                 : 'text-emerald-600 dark:text-emerald-400'
             }`}>
-              {daysSinceLastCrisis !== null 
+              {daysSinceLastCrisis !== null
                 ? (daysSinceLastCrisis === 0 ? '0 dias' : `${daysSinceLastCrisis} dia${daysSinceLastCrisis === 1 ? '' : 's'}`)
                 : '—'}
             </p>
@@ -291,7 +288,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
               const hasMedications = Boolean(crisis?.medicationsTaken && crisis.medicationsTaken.length > 0);
               const totalMedsCount = crisis?.medicationsTaken ? crisis.medicationsTaken.reduce((acc, m) => acc + (m.quantity || 1), 0) : 0;
-              const hasImages = Boolean(crisis?.images && crisis.images.length > 0);
 
               return (
                 <button
@@ -326,11 +322,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                     </span>
 
                     <div className="flex items-center gap-0.5">
-                      {hasImages && (
-                        <span className="text-[10px]" title={`${crisis?.images?.length} foto(s) anexada(s)`}>
-                          📷
-                        </span>
-                      )}
                       {hasMedications && (
                         <span className="text-[10px]" title={`Remédios tomados: ${totalMedsCount} dose(s)`}>
                           💊
@@ -563,28 +554,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 </div>
               )}
 
-              {/* Attached Photos */}
-              {activeCrisis.images && activeCrisis.images.length > 0 && (
-                <div className="p-3 rounded-md bg-[var(--bg-secondary)] border border-[var(--card-border)] space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5">
-                    <Camera className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-                    <span>Fotos Anexadas ({activeCrisis.images.length})</span>
-                  </p>
-                  <div className="flex items-center gap-2 overflow-x-auto py-1">
-                    {activeCrisis.images.map((img, idx) => (
-                      <img
-                        key={idx}
-                        src={img}
-                        alt={`Foto ${idx + 1}`}
-                        onClick={() => setSelectedDayImageIndex(idx)}
-                        className="w-16 h-16 rounded-lg object-cover cursor-pointer border border-[var(--card-border)] hover:scale-105 transition-transform shrink-0"
-                        title="Clique para ampliar"
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
-
             </div>
           ) : (
             <div className="py-4 text-center space-y-1">
@@ -600,15 +569,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
         </div>
       )}
-
-      {/* Modal de Zoom da Imagem (Lightbox) */}
-      <ImageLightboxModal
-        isOpen={selectedDayImageIndex !== null}
-        onClose={() => setSelectedDayImageIndex(null)}
-        images={activeCrisis?.images || []}
-        initialIndex={selectedDayImageIndex ?? 0}
-        title={selectedCalendarDay ? formatDateFull(selectedCalendarDay) : undefined}
-      />
     </div>
   );
 };

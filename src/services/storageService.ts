@@ -27,11 +27,17 @@ export const getInitialMedications = (): Medication[] => {
   return DEFAULT_MEDICATIONS;
 };
 
+const sanitizeCrisisRecord = (raw: any): CrisisRecord => {
+  const { images: _removedImages, ...clean } = raw;
+  return clean as CrisisRecord;
+};
+
 export const getInitialCrises = (): CrisisRecord[] => {
   const stored = localStorage.getItem(LOCAL_STORAGE_CRISES_KEY);
   if (stored) {
     try {
-      return JSON.parse(stored);
+      const parsed = JSON.parse(stored);
+      return Array.isArray(parsed) ? parsed.map(sanitizeCrisisRecord) : [];
     } catch {
       return [];
     }
@@ -49,7 +55,7 @@ export const fetchCrisesFromStorage = async (userId?: string | null): Promise<Cr
       const snapshot = await getDocs(q);
       const list: CrisisRecord[] = [];
       snapshot.forEach(docSnap => {
-        list.push({ id: docSnap.id, ...docSnap.data() } as CrisisRecord);
+        list.push(sanitizeCrisisRecord({ id: docSnap.id, ...docSnap.data() }));
       });
       return list;
     } catch (error) {
@@ -62,27 +68,8 @@ export const fetchCrisesFromStorage = async (userId?: string | null): Promise<Cr
 const safeSaveCrisesToLocalStorage = (list: CrisisRecord[]) => {
   try {
     localStorage.setItem(LOCAL_STORAGE_CRISES_KEY, JSON.stringify(list));
-  } catch (quotaErr) {
-    console.warn('Cota de LocalStorage excedida. Otimizando histórico local de imagens...', quotaErr);
-    try {
-      // Se estourar a cota de 5MB, preserva as fotos dos 5 registros mais recentes
-      // e remove strings pesadas dos registros mais antigos no cache local
-      const trimmedList = list.map((record, index) => {
-        if (index > 5 && record.images && record.images.length > 0) {
-          return { ...record, images: [] };
-        }
-        return record;
-      });
-      localStorage.setItem(LOCAL_STORAGE_CRISES_KEY, JSON.stringify(trimmedList));
-    } catch {
-      // Se ainda assim persistir, guarda os dados clínicos essenciais
-      const essentialsOnly = list.map(r => ({ ...r, images: [] }));
-      try {
-        localStorage.setItem(LOCAL_STORAGE_CRISES_KEY, JSON.stringify(essentialsOnly));
-      } catch (fatalErr) {
-        console.error('Falha crítica ao gravar no LocalStorage:', fatalErr);
-      }
-    }
+  } catch (fatalErr) {
+    console.error('Falha ao gravar no LocalStorage:', fatalErr);
   }
 };
 

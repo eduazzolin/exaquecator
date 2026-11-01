@@ -1,15 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useData } from '../../context/DataContext';
-import { useAuth } from '../../context/AuthContext';
 import { MedicationTaken, ReliefLevel, CrisisType, PainLocation } from '../../types';
 import { getIntensityColor, PERIOD_OPTIONS } from '../../utils/constants';
 import { formatDateFull } from '../../utils/dateUtils';
-import { compressImageDetails } from '../../utils/imageUtils';
-import { uploadOrStoreImage } from '../../services/imageStorageService';
 import { TagPicker } from '../common/TagPicker';
 import { MiniDatePicker } from '../common/MiniDatePicker';
-import { ImageLightboxModal } from '../common/ImageLightboxModal';
-import { Plus, Minus, Pill, Save, Check, X, Trash2, CheckCircle2, ChevronDown, ChevronUp, Sparkles, Pencil, Camera, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { Plus, Minus, Pill, Save, Check, X, Trash2, CheckCircle2, ChevronUp, Sparkles, Pencil } from 'lucide-react';
 
 interface CrisisFormProps {
   selectedDate: string;
@@ -35,18 +31,17 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
     }
   };
 
-  const { 
-    crises, 
-    addCrisis, 
-    updateCrisis, 
-    deleteCrisis, 
+  const {
+    crises,
+    addCrisis,
+    updateCrisis,
+    deleteCrisis,
     medications,
     symptomSuggestions,
     triggerSuggestions,
     addCustomSymptom,
     addCustomTrigger
   } = useData();
-  const { user } = useAuth();
 
   // Find if there is an existing record for the selected date
   const existingCrisis = crises.find(c => c.date === selectedDate);
@@ -58,18 +53,8 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
   const [symptoms, setSymptoms] = useState<string[]>([]);
   const [triggers, setTriggers] = useState<string[]>([]);
   const [medicationsTaken, setMedicationsTaken] = useState<MedicationTaken[]>([]);
-  const [images, setImages] = useState<string[]>([]);
-  const [imageBlobs, setImageBlobs] = useState<Map<string, Blob>>(new Map());
   const [notes, setNotes] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showAdvanced, setShowAdvanced] = useState(false);
-
-  // Image upload and preview states
-  const [isCompressingImage, setIsCompressingImage] = useState(false);
-  const [compressStatus, setCompressStatus] = useState<string>('');
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
-  const galleryInputRef = useRef<HTMLInputElement>(null);
 
   // Custom med input state
   const [isAddingCustomMed, setIsAddingCustomMed] = useState(false);
@@ -86,16 +71,7 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
       setSymptoms(existingCrisis.symptoms || []);
       setTriggers(existingCrisis.triggers || []);
       setMedicationsTaken(existingCrisis.medicationsTaken || []);
-      setImages(existingCrisis.images || []);
       setNotes(existingCrisis.notes || '');
-      if (
-        (existingCrisis.triggers && existingCrisis.triggers.length > 0) ||
-        (existingCrisis.symptoms && existingCrisis.symptoms.length > 0) ||
-        existingCrisis.intensity !== null ||
-        existingCrisis.painLocation
-      ) {
-        setShowAdvanced(true);
-      }
     } else {
       setStartTime('');
       setType('presenca');
@@ -104,58 +80,9 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
       setSymptoms([]);
       setTriggers([]);
       setMedicationsTaken([]);
-      setImages([]);
       setNotes('');
-      setShowAdvanced(false);
     }
   }, [selectedDate, existingCrisis]);
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    const availableSlots = 3 - images.length;
-    if (availableSlots <= 0) {
-      alert('Você já atingiu o limite de 3 fotos para este registro.');
-      return;
-    }
-
-    const filesToProcess = Array.from(files).slice(0, availableSlots);
-    setIsCompressingImage(true);
-    setCompressStatus(`Otimizando ${filesToProcess.length === 1 ? 'imagem' : `${filesToProcess.length} imagens`}...`);
-
-    try {
-      const newImages: string[] = [];
-      const updatedBlobs = new Map(imageBlobs);
-
-      for (let i = 0; i < filesToProcess.length; i++) {
-        const file = filesToProcess[i];
-        setCompressStatus(`Comprimindo imagem ${i + 1}/${filesToProcess.length}...`);
-        const result = await compressImageDetails(file, 800, 0.70);
-        newImages.push(result.base64);
-        updatedBlobs.set(result.base64, result.blob);
-      }
-
-      setImages(prev => [...prev, ...newImages].slice(0, 3));
-      setImageBlobs(updatedBlobs);
-    } catch (err) {
-      console.error('Erro ao processar imagem:', err);
-      alert('Não foi possível processar a foto selecionada. Se o celular tiver pouca memória, tente tirar a foto com o app da Câmera e anexar pela Galeria.');
-    } finally {
-      setIsCompressingImage(false);
-      setCompressStatus('');
-      if (cameraInputRef.current) {
-        cameraInputRef.current.value = '';
-      }
-      if (galleryInputRef.current) {
-        galleryInputRef.current.value = '';
-      }
-    }
-  };
-
-  const handleRemoveImage = (index: number) => {
-    setImages(prev => prev.filter((_, i) => i !== index));
-  };
 
   const handleTypeClick = (selectedType: CrisisType) => {
     setType(type === selectedType ? null : selectedType);
@@ -225,21 +152,6 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
     setIsSubmitting(true);
 
     try {
-      // Upload ou persistência local ultra-leve das fotos
-      let finalImages: string[] = [];
-      if (images.length > 0) {
-        finalImages = await Promise.all(
-          images.slice(0, 3).map((img, idx) =>
-            uploadOrStoreImage(
-              user?.uid,
-              selectedDate,
-              { base64: img, blob: imageBlobs.get(img) },
-              idx
-            )
-          )
-        );
-      }
-
       const isMilagre = type === 'milagre';
       const recordData = {
         date: selectedDate,
@@ -250,7 +162,6 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
         symptoms: isMilagre ? [] : symptoms,
         triggers,
         medicationsTaken: isMilagre ? [] : medicationsTaken,
-        images: finalImages,
         notes: notes.trim()
       };
 
@@ -289,106 +200,6 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
       }
     }
   };
-
-  const renderPhotoAttachment = (isStandalone: boolean = false) => (
-    <div className={`space-y-3 ${isStandalone ? '' : 'pt-3 border-t border-[var(--card-border)]'}`}>
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <label className="text-[11px] font-bold tracking-wider text-[var(--text-secondary)] uppercase flex items-center gap-1.5">
-          <Camera className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-          <span>Fotos &amp; Anexos</span>
-          <span className="text-[10px] text-[var(--text-muted)] font-normal">
-            ({images.length}/3)
-          </span>
-        </label>
-      </div>
-
-      {isCompressingImage && (
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-500/25 text-sky-600 dark:text-sky-400 text-xs animate-in">
-          <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-          <span className="font-medium">{compressStatus || 'Otimizando imagem para formato ultra-leve...'}</span>
-        </div>
-      )}
-
-      {images.length > 0 ? (
-        <div className="flex items-center gap-3 overflow-x-auto py-1.5">
-          {images.map((img, idx) => (
-            <div
-              key={idx}
-              className="relative group w-20 h-20 rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--card-bg)] shadow-sm shrink-0"
-            >
-              <img
-                src={img}
-                alt={`Anexo ${idx + 1}`}
-                onClick={() => setLightboxIndex(idx)}
-                className="w-full h-full object-cover cursor-pointer transition-transform group-hover:scale-105"
-                title="Clique para ver em tela cheia"
-              />
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleRemoveImage(idx);
-                }}
-                className="absolute top-1 right-1 p-1 rounded-full bg-black/70 hover:bg-rose-600 text-white transition-colors"
-                title="Remover foto"
-              >
-                <X className="w-3 h-3" />
-              </button>
-            </div>
-          ))}
-
-          {images.length < 3 && !isCompressingImage && (
-            <div className="flex flex-col gap-1.5 shrink-0 justify-center">
-              <button
-                type="button"
-                onClick={() => cameraInputRef.current?.click()}
-                className="h-9 px-3 rounded-xl border border-dashed border-[var(--card-border)] hover:border-[var(--card-border-hover)] flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all bg-[var(--card-bg)]/40 hover:bg-[var(--card-bg)] cursor-pointer"
-                title="Tirar foto com a câmera"
-              >
-                <Camera className="w-3.5 h-3.5 text-sky-500" />
-                <span>+ Câmera</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => galleryInputRef.current?.click()}
-                className="h-9 px-3 rounded-xl border border-dashed border-[var(--card-border)] hover:border-[var(--card-border-hover)] flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all bg-[var(--card-bg)]/40 hover:bg-[var(--card-bg)] cursor-pointer"
-                title="Escolher da galeria"
-              >
-                <ImageIcon className="w-3.5 h-3.5 text-violet-500" />
-                <span>+ Galeria</span>
-              </button>
-            </div>
-          )}
-        </div>
-      ) : (
-        !isCompressingImage && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => cameraInputRef.current?.click()}
-              className="py-3 px-3.5 rounded-xl border border-dashed border-[var(--card-border)] hover:border-[var(--card-border-hover)] flex items-center justify-center gap-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all bg-[var(--card-bg)]/40 hover:bg-[var(--card-bg)] cursor-pointer"
-            >
-              <Camera className="w-4 h-4 text-sky-500" />
-              <span className="font-semibold">Tirar Foto</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => galleryInputRef.current?.click()}
-              className="py-3 px-3.5 rounded-xl border border-dashed border-[var(--card-border)] hover:border-[var(--card-border-hover)] flex items-center justify-center gap-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all bg-[var(--card-bg)]/40 hover:bg-[var(--card-bg)] cursor-pointer"
-            >
-              <ImageIcon className="w-4 h-4 text-violet-500" />
-              <span className="font-semibold">Escolher da Galeria</span>
-            </button>
-          </div>
-        )
-      )}
-
-      {/* Dica amigável de otimização e prevenção de falta de memória no Android */}
-      <p className="text-[10px] text-[var(--text-muted)] leading-relaxed pt-0.5">
-        💡 Fotos são otimizadas (~50 KB) para economizar dados e memória. Se o seu celular fechar ao abrir a câmera direta, tire a foto no app da Câmera e anexe pela <strong>Galeria</strong>.
-      </p>
-    </div>
-  );
 
   const currentColor = intensity !== null ? getIntensityColor(intensity) : null;
 
@@ -814,215 +625,119 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
           />
         </div>
 
-        {/* 6. SEÇÃO RETRÁTIL: DETALHAMENTOS OPCIONAIS E FOTOS */}
-        {type !== 'milagre' ? (
-          <div className="border border-[var(--card-border)] rounded-xl bg-[var(--bg-secondary)]/40 overflow-hidden transition-all">
-            <button
-              type="button"
-              onClick={() => setShowAdvanced(!showAdvanced)}
-              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[var(--bg-secondary)] transition-colors"
-            >
-              <div className="flex items-center gap-2 flex-wrap">
-                <Sparkles className="w-4 h-4 text-[var(--text-secondary)]" />
-                <span className="text-xs font-semibold text-[var(--text-primary)]">
-                  Intensidade, Local, Sintomas, Gatilhos e Fotos
-                </span>
-                <span className="text-[10px] text-[var(--text-muted)] font-normal hidden sm:inline">
-                  • Opcional
-                </span>
-                {intensity !== null && (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500 border border-rose-500/30">
-                    Dor {intensity}/10
-                  </span>
-                )}
-                {painLocation && (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
-                    {painLocation === 'esquerda' ? '⬅️ Esquerda' : painLocation === 'direita' ? '➡️ Direita' : '↔️ Mista'}
-                  </span>
-                )}
-                {symptoms.length > 0 && (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/30">
-                    {symptoms.length} {symptoms.length === 1 ? 'sintoma' : 'sintomas'}
-                  </span>
-                )}
-                {triggers.length > 0 && (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-400 border border-purple-500/30">
-                    {triggers.length} {triggers.length === 1 ? 'gatilho' : 'gatilhos'}
-                  </span>
-                )}
-                {images.length > 0 && (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-400 border border-violet-500/30 flex items-center gap-1">
-                    <Camera className="w-3 h-3" />
-                    <span>{images.length} {images.length === 1 ? 'foto' : 'fotos'}</span>
-                  </span>
-                )}
-              </div>
+        {/* 6. DETALHAMENTOS OPCIONAIS (SEMPRE VISÍVEL) */}
+        {type !== 'milagre' && (
+          <div className="border border-[var(--card-border)] rounded-xl bg-[var(--bg-secondary)]/40 overflow-hidden">
+            <div className="px-4 py-3 border-b border-[var(--card-border)] flex items-center gap-2 flex-wrap">
+              <Sparkles className="w-4 h-4 text-[var(--text-secondary)]" />
+              <span className="text-xs font-semibold text-[var(--text-primary)]">
+                Intensidade, Local, Sintomas e Gatilhos
+              </span>
+              <span className="text-[10px] text-[var(--text-muted)] font-normal hidden sm:inline">
+                • Opcional
+              </span>
+            </div>
 
-              <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                <span>{showAdvanced ? 'Recolher' : 'Expandir'}</span>
-                {showAdvanced ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-              </div>
-            </button>
-
-            {showAdvanced && (
-              <div className="p-4 pt-3 border-t border-[var(--card-border)] space-y-4 animate-in">
-                {/* Intensidade da Dor */}
-                <div className="space-y-2 p-3 sm:p-3.5 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)]">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold tracking-wider text-[var(--text-secondary)] uppercase">
-                      Intensidade da Dor (1 a 10)
-                    </label>
-                    {intensity !== null ? (
-                      <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${currentColor?.bg} ${currentColor?.text} ${currentColor?.border}`}>
-                        {intensity}/10 • {currentColor?.label}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-[var(--text-muted)]">Não informada</span>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-10 gap-1 sm:gap-1.5">
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => {
-                      const isSelected = intensity === num;
-                      return (
-                        <button
-                          key={num}
-                          type="button"
-                          onClick={() => handleIntensityClick(num)}
-                          className={`h-9 sm:h-10 rounded-lg text-xs font-bold transition-all ${
-                            isSelected
-                              ? 'bg-[var(--color-primary)] text-[var(--bg-primary)] border border-[var(--color-primary)] shadow-md scale-105'
-                              : 'bg-[var(--bg-secondary)] border border-[var(--card-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)]'
-                          }`}
-                        >
-                          {num}
-                        </button>
-                      );
-                    })}
-                  </div>
+            <div className="p-4 space-y-4">
+              {/* Intensidade da Dor */}
+              <div className="space-y-2 p-3 sm:p-3.5 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)]">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-bold tracking-wider text-[var(--text-secondary)] uppercase">
+                    Intensidade da Dor (1 a 10)
+                  </label>
+                  {intensity !== null ? (
+                    <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${currentColor?.bg} ${currentColor?.text} ${currentColor?.border}`}>
+                      {intensity}/10 • {currentColor?.label}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-[var(--text-muted)]">Não informada</span>
+                  )}
                 </div>
 
-                {/* Local da Dor */}
-                <div className="space-y-2 p-3 sm:p-3.5 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)]">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold tracking-wider text-[var(--text-secondary)] uppercase">
-                      Local da Dor
-                    </label>
-                    {painLocation ? (
-                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full border bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30">
-                        {painLocation === 'mista' ? 'Mista (Bilateral)' : painLocation === 'esquerda' ? 'Lado Esquerdo' : 'Lado Direito'}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-[var(--text-muted)]">Não informado</span>
-                    )}
-                  </div>
+                <div className="grid grid-cols-10 gap-1 sm:gap-1.5">
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => {
+                    const isSelected = intensity === num;
+                    return (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => handleIntensityClick(num)}
+                        className={`h-9 sm:h-10 rounded-lg text-xs font-bold transition-all ${
+                          isSelected
+                            ? 'bg-[var(--color-primary)] text-[var(--bg-primary)] border border-[var(--color-primary)] shadow-md scale-105'
+                            : 'bg-[var(--bg-secondary)] border border-[var(--card-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)]'
+                        }`}
+                      >
+                        {num}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-                  <div className="grid grid-cols-3 gap-2">
-                    {[
-                      { id: 'esquerda' as PainLocation, label: 'Esquerda', icon: '⬅️' },
-                      { id: 'direita' as PainLocation, label: 'Direita', icon: '➡️' },
-                      { id: 'mista' as PainLocation, label: 'Mista', icon: '↔️' }
-                    ].map(opt => {
-                      const isSelected = painLocation === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => setPainLocation(isSelected ? null : opt.id)}
-                          className={`h-9 sm:h-10 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
-                            isSelected
-                              ? 'bg-[var(--color-primary)] text-[var(--bg-primary)] border border-[var(--color-primary)] shadow-sm scale-[1.02]'
-                              : 'bg-[var(--bg-secondary)] border border-[var(--card-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)]'
-                          }`}
-                        >
-                          <span>{opt.icon}</span>
-                          <span>{opt.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+              {/* Local da Dor */}
+              <div className="space-y-2 p-3 sm:p-3.5 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)]">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-bold tracking-wider text-[var(--text-secondary)] uppercase">
+                    Local da Dor
+                  </label>
+                  {painLocation ? (
+                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full border bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30">
+                      {painLocation === 'mista' ? 'Mista (Bilateral)' : painLocation === 'esquerda' ? 'Lado Esquerdo' : 'Lado Direito'}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-[var(--text-muted)]">Não informado</span>
+                  )}
                 </div>
 
-                <TagPicker
-                  label="Sintomas"
-                  options={symptomSuggestions}
-                  selected={symptoms}
-                  onChange={setSymptoms}
-                  placeholderCustom="Outro sintoma..."
-                  onAddCustom={addCustomSymptom}
-                />
-
-                <TagPicker
-                  label="Gatilhos"
-                  options={triggerSuggestions}
-                  selected={triggers}
-                  onChange={setTriggers}
-                  placeholderCustom="Outro gatilho..."
-                  onAddCustom={addCustomTrigger}
-                />
-
-                {/* Bloco de Fotos & Anexos dentro da seção retrátil */}
-                {renderPhotoAttachment(false)}
-              </div>
-            )}
-          </div>
-        ) : (
-          /* Seção retrátil específica para Milagre (apenas fotos) */
-          <div className="border border-[var(--card-border)] rounded-xl bg-[var(--bg-secondary)]/40 overflow-hidden transition-all">
-            <button
-              type="button"
-              onClick={() => setShowAdvanced(!showAdvanced)}
-              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[var(--bg-secondary)] transition-colors"
-            >
-              <div className="flex items-center gap-2 flex-wrap">
-                <Camera className="w-4 h-4 text-[var(--text-secondary)]" />
-                <span className="text-xs font-semibold text-[var(--text-primary)]">
-                  Fotos & Anexos
-                </span>
-                <span className="text-[10px] text-[var(--text-muted)] font-normal">
-                  • Opcional
-                </span>
-                {images.length > 0 && (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
-                    <Camera className="w-3 h-3" />
-                    <span>{images.length} {images.length === 1 ? 'foto' : 'fotos'}</span>
-                  </span>
-                )}
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: 'esquerda' as PainLocation, label: 'Esquerda', icon: '⬅️' },
+                    { id: 'direita' as PainLocation, label: 'Direita', icon: '➡️' },
+                    { id: 'mista' as PainLocation, label: 'Mista', icon: '↔️' }
+                  ].map(opt => {
+                    const isSelected = painLocation === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setPainLocation(isSelected ? null : opt.id)}
+                        className={`h-9 sm:h-10 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+                          isSelected
+                            ? 'bg-[var(--color-primary)] text-[var(--bg-primary)] border border-[var(--color-primary)] shadow-sm scale-[1.02]'
+                            : 'bg-[var(--bg-secondary)] border border-[var(--card-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)]'
+                        }`}
+                      >
+                        <span>{opt.icon}</span>
+                        <span>{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                <span>{showAdvanced ? 'Recolher' : 'Expandir'}</span>
-                {showAdvanced ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-              </div>
-            </button>
+              <TagPicker
+                label="Sintomas"
+                options={symptomSuggestions}
+                selected={symptoms}
+                onChange={setSymptoms}
+                placeholderCustom="Outro sintoma..."
+                onAddCustom={addCustomSymptom}
+              />
 
-            {showAdvanced && (
-              <div className="p-4 sm:p-5 pt-4 border-t border-[var(--card-border)] space-y-3 animate-in">
-                {renderPhotoAttachment(true)}
-              </div>
-            )}
+              <TagPicker
+                label="Gatilhos"
+                options={triggerSuggestions}
+                selected={triggers}
+                onChange={setTriggers}
+                placeholderCustom="Outro gatilho..."
+                onAddCustom={addCustomTrigger}
+              />
+            </div>
           </div>
         )}
 
-        {/* Input da Câmera abre direto a câmera traseira (capture); Galeria usa o seletor nativo sem capture */}
-        <input
-          ref={cameraInputRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          onChange={handleFileChange}
-          className="hidden"
-        />
-        <input
-          ref={galleryInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          onChange={handleFileChange}
-          className="hidden"
-        />
-
-        {/* 5. BARRA DE SALVAR */}
+        {/* 7. BARRA DE SALVAR */}
         <div className="pt-5 sm:pt-6 border-t border-[var(--card-border)] flex items-center justify-between flex-wrap gap-3">
           <div className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
             {existingCrisis && (
@@ -1069,15 +784,6 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
         </div>
 
       </form>
-
-      {/* Modal de Zoom da Imagem (Lightbox) */}
-      <ImageLightboxModal
-        isOpen={lightboxIndex !== null}
-        onClose={() => setLightboxIndex(null)}
-        images={images}
-        initialIndex={lightboxIndex ?? 0}
-        title={formatDateFull(selectedDate)}
-      />
 
     </div>
   );

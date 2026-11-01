@@ -2,7 +2,7 @@
 
 ## 1. Princípios de UX e UI Minimalista
 - **Registro Direto na Tela Inicial**: Mantenha o formulário de registro ágil e direto na tela inicial (evitar modais para a ação primária do diário).
-- **Divulgação Progressiva**: Mantenha no corpo principal do formulário: Tipo do Episódio, Remédios Rápidos e Descrição/Observações. A seção retrátil colapsada abriga exclusivamente os detalhamentos opcionais (intensidade de dor, sintomas e gatilhos).
+- **Formulário Completo e Direto**: Mantenha no corpo do formulário de forma sempre visível (não colapsável): Tipo do Episódio, Remédios Rápidos, Descrição/Observações e os detalhamentos opcionais (intensidade de dor, local da dor, sintomas e gatilhos). Não incluir funcionalidade de anexo de imagens.
 - **Modo de Edição com Destaque Visual**: Quando o formulário for usado para edição (`existingCrisis`), aplicar obrigatoriamente uma cor de fundo contrastante (tom âmbar suave/destacado), banner indicativo e botão de ação "Atualizar Registro" para que fique evidente que se trata de uma alteração de dados já salvos.
 - **Padrões e Ícones Clínicos**:
   - Tipo padrão: `presenca` (ícone oficial obrigatório: **`🌀`**, nunca usar `🌫️`)
