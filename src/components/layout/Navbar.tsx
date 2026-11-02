@@ -31,8 +31,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { isFirebaseActive, user } = useAuth();
 
   return (
-    <div className="app-header-wrapper sticky top-0 z-40">
-      <header className="glass app-header backdrop-blur-md bg-[var(--card-bg)]/95">
+    <div className="app-header-wrapper">
+      <header className="glass app-header">
         
         {/* Brand Logo & Name (Budgeter style squircle + 800 display font + minimalist plain text version) */}
         <div
