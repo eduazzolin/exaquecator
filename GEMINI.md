@@ -22,3 +22,4 @@
 ## 4. Publicação e CI/CD
 - **Deploy Automático via GitHub Actions**: O repositório possui CI/CD configurado em `.github/workflows/firebase-hosting-merge.yml`, que roda o build e o deploy automaticamente no Firebase Hosting a cada push na `main`.
 - **Proibição de Deploy Manual**: **Não execute** `npm run deploy` ou comandos manuais do Firebase Hosting na máquina local; apenas valide localmente com `npm run build` e faça o `git push origin main`.
+- **Acompanhamento e Autocorreção dos Actions**: Todo deploy deve obrigatoriamente monitorar a execução do GitHub Actions (`gh run watch`) até sua conclusão e, em caso de erro, inspecionar os logs (`gh run view --log-failed`), corrigir a causa raiz e repetir o fluxo até o workflow passar com sucesso.
