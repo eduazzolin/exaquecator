@@ -1,11 +1,11 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { APP_VERSION } from '../../utils/constants';
-import { 
-  BarChart2, 
-  Pill, 
-  Download, 
-  User, 
+import {
+  BarChart2,
+  Pill,
+  Download,
+  User,
   BookOpen,
   Sun,
   Moon
@@ -23,7 +23,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   setActiveTab,
-  theme = 'dark',
+  theme = 'light',
   onToggleTheme,
   onOpenExport,
   onOpenAuth
@@ -31,44 +31,58 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { isFirebaseActive, user } = useAuth();
 
   return (
-    <header className="sticky top-0 z-40 bg-[var(--card-bg)]/90 backdrop-blur-md border-b border-[var(--card-border)] transition-colors">
-      <div className="max-w-4xl lg:max-w-6xl mx-auto px-4 sm:px-6 h-15 py-3 flex items-center justify-between gap-4">
+    <div className="app-header-wrapper sticky top-0 z-40">
+      <header className="glass app-header backdrop-blur-md bg-[var(--card-bg)]/95">
         
-        {/* Brand Logo & Name */}
-        <div 
+        {/* Brand Logo & Name (Budgeter style squircle + 800 display font + minimalist plain text version) */}
+        <div
           onClick={() => setActiveTab('timeline')}
-          className="flex items-center gap-2.5 cursor-pointer select-none group"
+          className="flex items-center gap-3 cursor-pointer select-none group"
         >
-          <div className="w-8 h-8 rounded-lg border border-[var(--card-border)] flex items-center justify-center shadow-sm transition-transform group-hover:scale-105 overflow-hidden">
-            <img src="/favicon.svg" alt="Enxaquecator Logo" className="w-full h-full object-cover select-none pointer-events-none" />
+          <div
+            className="w-9 h-9 rounded-[10px] flex items-center justify-center overflow-hidden transition-transform group-hover:scale-105 shrink-0"
+            style={{
+              background: 'linear-gradient(135deg, var(--color-primary), var(--color-secondary))',
+              boxShadow: '0 0 15px var(--color-primary-glow)',
+              padding: '2px'
+            }}
+          >
+            <img
+              src="/favicon.svg"
+              alt="Enxaquecator Logo"
+              className="w-full h-full object-cover rounded-[8px] select-none pointer-events-none"
+            />
           </div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-semibold text-sm sm:text-base text-[var(--text-primary)] tracking-tight">
+          <div className="flex items-baseline gap-2">
+            <span
+              className="font-display text-[var(--text-primary)] whitespace-nowrap"
+              style={{ fontSize: '1.2rem', fontWeight: 800, letterSpacing: '-0.02em' }}
+            >
               Enxaquecator
             </span>
-            <span className="text-[9px] font-mono text-[var(--text-muted)]">
+            <span className="text-[10px] font-mono text-[var(--text-muted)]">
               v{APP_VERSION}
             </span>
           </div>
         </div>
 
         {/* Desktop Segmented Navigation */}
-        <nav className="hidden sm:flex items-center gap-1 bg-[var(--bg-secondary)] border border-[var(--card-border)] p-1 rounded-lg">
+        <nav className="hidden sm:flex items-center gap-1 bg-[var(--bg-secondary)] border border-[var(--card-border)] p-1 rounded-[6px]">
           <button
             onClick={() => setActiveTab('timeline')}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-[4px] text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'timeline'
                 ? 'bg-[var(--color-primary)] text-[var(--bg-primary)] shadow-sm'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>Diário & Calendário</span>
+            <span>Diário</span>
           </button>
 
           <button
             onClick={() => setActiveTab('analytics')}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-[4px] text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'analytics'
                 ? 'bg-[var(--color-primary)] text-[var(--bg-primary)] shadow-sm'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -80,7 +94,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setActiveTab('medications')}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-[4px] text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'medications'
                 ? 'bg-[var(--color-primary)] text-[var(--bg-primary)] shadow-sm'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -91,45 +105,47 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </nav>
 
-        {/* Header Action Buttons */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        {/* Header Action Buttons (Budgeter .btn-secondary.header-btn style) */}
+        <div className="flex items-center gap-2">
           
+          {/* Export Button */}
+          <button
+            onClick={onOpenExport}
+            className="btn btn-secondary header-btn"
+            title="Exportar dados e Relatório Médico PDF"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span className="header-btn-label">Exportar</span>
+          </button>
+
           {/* Theme Switcher */}
           {onToggleTheme && (
             <button
               onClick={onToggleTheme}
-              className="p-2 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] hover:bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all"
+              className="btn btn-secondary header-btn"
               title={theme === 'dark' ? 'Mudar para Tema Claro' : 'Mudar para Tema Escuro'}
               aria-label="Alternar tema"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
           )}
 
-          {/* Export Button */}
-          <button
-            onClick={onOpenExport}
-            className="p-2 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] hover:bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all"
-            title="Exportar dados e Laudo Médico PDF"
-          >
-            <Download className="w-4 h-4" />
-          </button>
-
-          {/* Auth Button */}
+          {/* Auth / Minha Conta Button */}
           <button
             onClick={onOpenAuth}
-            className="p-2 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] hover:bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all relative"
-            title={user ? `Conectado como ${user.displayName || user.email}` : 'Entrar / Sincronizar Nuvem'}
+            className="btn btn-secondary header-btn relative"
+            title={user ? `Conectado como ${user.displayName || user.email}` : 'Minha Conta'}
           >
-            <User className="w-4 h-4" />
+            <User className="w-3.5 h-3.5" />
+            <span className="header-btn-label">{user ? 'Minha Conta' : 'Entrar'}</span>
             {isFirebaseActive && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-[var(--card-bg)]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-above)] shrink-0" />
             )}
           </button>
 
         </div>
 
-      </div>
-    </header>
+      </header>
+    </div>
   );
 };

@@ -4,12 +4,12 @@ import { Medication, MedicationCategory } from '../../types';
 import { Pill, Plus, Star, Edit2, Trash2, X, Sparkles } from 'lucide-react';
 
 export const MedicationManager: React.FC = () => {
-  const { 
-    medications, 
-    addMedication, 
-    updateMedication, 
-    deleteMedication, 
-    toggleMedicationFavorite 
+  const {
+    medications,
+    addMedication,
+    updateMedication,
+    deleteMedication,
+    toggleMedicationFavorite
   } = useData();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -75,31 +75,29 @@ export const MedicationManager: React.FC = () => {
 
   const getCategoryLabel = (cat: MedicationCategory) => {
     switch (cat) {
-      case 'abortive': return { label: 'Abortivo / SOS (Triptanos)', color: 'text-violet-600 dark:text-violet-400 bg-violet-500/10 border-violet-500/20' };
-      case 'painkiller': return { label: 'Analgésico / Anti-inflamatório', color: 'text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20' };
-      case 'preventive': return { label: 'Uso Contínuo / Preventivo', color: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20' };
-      case 'other': return { label: 'Outro', color: 'text-[var(--text-muted)] bg-[var(--bg-secondary)] border-[var(--card-border)]' };
+      case 'abortive':
+        return { label: 'Abortivo / SOS', color: 'text-violet-700 dark:text-violet-300 bg-violet-500/10 border-violet-500/25' };
+      case 'painkiller':
+        return { label: 'Analgésico / Anti-inflamatório', color: 'text-sky-700 dark:text-sky-300 bg-sky-500/10 border-sky-500/25' };
+      case 'preventive':
+        return { label: 'Uso Contínuo / Preventivo', color: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25' };
+      case 'other':
+        return { label: 'Outro', color: 'text-[var(--text-secondary)] bg-[var(--bg-secondary)] border-[var(--card-border)]' };
     }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       
-      {/* Header Banner */}
-      <div className="glass p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg sm:text-xl font-semibold text-[var(--text-primary)] flex items-center gap-2">
-            <Pill className="w-5 h-5 text-[var(--text-secondary)]" />
-            Catálogo de Medicamentos
-          </h2>
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
-            Cadastre seus remédios frequentes para adicioná-los com 1 toque durante os episódios.
-          </p>
-        </div>
+      {/* Action Bar Card */}
+      <div className="glass p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+          Cadastre seus medicamentos habituais para selecioná-los com 1 clique no formulário diário.
+        </p>
 
         <button
           onClick={openNewModal}
-          className="btn btn-primary text-xs self-start sm:self-auto py-2 px-3.5 shadow-sm"
+          className="btn btn-primary text-xs self-start sm:self-auto py-2 px-4 shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Novo Medicamento</span>
@@ -108,15 +106,21 @@ export const MedicationManager: React.FC = () => {
 
       {/* Grid of Medications */}
       {medications.length === 0 ? (
-        <div className="p-12 text-center border border-dashed border-[var(--card-border)] rounded-lg">
-          <Pill className="w-10 h-10 text-[var(--text-muted)] mx-auto mb-2" />
-          <p className="text-[var(--text-primary)] font-semibold text-sm">Nenhum remédio cadastrado</p>
-          <p className="text-xs text-[var(--text-muted)] mt-1 mb-4">Adicione os remédios que você costuma tomar para alívio rápido.</p>
+        <div className="glass p-12 text-center flex flex-col items-center gap-3">
+          <div className="w-16 h-16 rounded-full border border-dashed border-[var(--card-border)] flex items-center justify-center">
+            <Pill className="w-7 h-7 text-[var(--text-muted)]" />
+          </div>
+          <div>
+            <p className="text-[var(--text-primary)] font-bold text-base">Nenhum medicamento cadastrado</p>
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
+              Adicione seus medicamentos para agilizar o registro diário.
+            </p>
+          </div>
           <button
             onClick={openNewModal}
-            className="btn btn-primary text-xs"
+            className="btn btn-primary text-xs mt-1"
           >
-            Cadastrar Primeiro Medicamento
+            <Plus className="w-4 h-4" /> Cadastrar Primeiro Medicamento
           </button>
         </div>
       ) : (
@@ -126,21 +130,21 @@ export const MedicationManager: React.FC = () => {
             return (
               <div
                 key={med.id}
-                className="glass glass-hover p-4 sm:p-5 flex flex-col justify-between"
+                className="glass glass-hover p-5 flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2 mb-2">
+                  <div className="flex items-start justify-between gap-2 mb-2.5">
                     <div>
-                      <h3 className="font-semibold text-sm sm:text-base text-[var(--text-primary)]">{med.name}</h3>
-                      <span className="text-xs font-medium text-[var(--text-muted)]">{med.dosage || 'Sem dose padrão'}</span>
+                      <h3 className="font-bold text-base text-[var(--text-primary)] tracking-tight">{med.name}</h3>
+                      <span className="text-xs font-mono text-[var(--text-secondary)]">{med.dosage || 'Dose não especificada'}</span>
                     </div>
 
                     <button
                       onClick={() => toggleMedicationFavorite(med.id)}
-                      className={`p-1.5 rounded-md transition-colors ${
+                      className={`p-1.5 rounded-[4px] border transition-colors cursor-pointer ${
                         med.isFavorite
-                          ? 'text-amber-500 bg-amber-500/10 hover:bg-amber-500/20'
-                          : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                          ? 'text-amber-500 bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/20'
+                          : 'text-[var(--text-muted)] bg-[var(--bg-secondary)] border-[var(--card-border)] hover:text-[var(--text-primary)]'
                       }`}
                       title={med.isFavorite ? 'Remover dos favoritos' : 'Favoritar para acesso rápido'}
                     >
@@ -148,35 +152,35 @@ export const MedicationManager: React.FC = () => {
                     </button>
                   </div>
 
-                  <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded border mb-2 ${catInfo.color}`}>
+                  <span className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-[4px] border mb-2 ${catInfo.color}`}>
                     {catInfo.label}
                   </span>
 
                   {med.notes && (
-                    <p className="text-xs text-[var(--text-secondary)] italic line-clamp-2 mt-1">
+                    <p className="text-xs text-[var(--text-secondary)] line-clamp-2 mt-1">
                       {med.notes}
                     </p>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between pt-3 mt-3 border-t border-[var(--card-border)] text-xs">
+                <div className="flex items-center justify-between pt-3 mt-4 border-t border-[var(--card-border)] text-xs">
                   {med.isFavorite ? (
-                    <span className="text-[10px] text-amber-600 dark:text-amber-400 flex items-center gap-1 font-medium">
-                      <Sparkles className="w-3 h-3" /> Acesso Rápido Ativo
+                    <span className="text-[11px] text-amber-700 dark:text-amber-400 flex items-center gap-1 font-semibold">
+                      <Sparkles className="w-3 h-3" /> Favorito Rápido
                     </span>
                   ) : <span />}
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => openEditModal(med)}
-                      className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
+                      className="btn btn-secondary p-1.5"
                       title="Editar"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleDelete(med.id)}
-                      className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--color-below)] hover:bg-[var(--bg-secondary)] transition-colors"
+                      className="btn btn-danger p-1.5"
                       title="Excluir"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -189,19 +193,19 @@ export const MedicationManager: React.FC = () => {
         </div>
       )}
 
-      {/* Modal Add / Edit */}
+      {/* Modal Add / Edit (Budgeter Modal Style) */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in">
-          <div className="bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl w-full max-w-md shadow-2xl overflow-hidden text-[var(--text-primary)]">
-            
-            <div className="p-4 sm:p-5 bg-[var(--bg-secondary)] border-b border-[var(--card-border)] flex items-center justify-between">
-              <h3 className="font-semibold text-base text-[var(--text-primary)] flex items-center gap-2">
-                <Pill className="w-4 h-4 text-[var(--text-secondary)]" />
+        <div className="modal-overlay" onClick={e => e.target === e.currentTarget && setIsModalOpen(false)}>
+          <div className="modal-content text-[var(--text-primary)]">
+            <div className="px-5 py-4 bg-[var(--bg-secondary)] border-b border-[var(--card-border)] flex items-center justify-between">
+              <h3 className="font-bold text-base text-[var(--text-primary)] flex items-center gap-2">
+                <Pill className="w-4 h-4 text-[var(--color-primary)]" />
                 {editingMed ? 'Editar Medicamento' : 'Novo Medicamento'}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                className="btn btn-secondary p-1.5"
+                title="Fechar"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -209,9 +213,7 @@ export const MedicationManager: React.FC = () => {
 
             <form onSubmit={handleSubmit} className="p-5 space-y-4">
               <div>
-                <label className="form-label">
-                  Nome do Remédio *
-                </label>
+                <label className="form-label">Nome do Medicamento *</label>
                 <input
                   type="text"
                   required
@@ -223,12 +225,10 @@ export const MedicationManager: React.FC = () => {
               </div>
 
               <div>
-                <label className="form-label">
-                  Dosagem Padrão
-                </label>
+                <label className="form-label">Dosagem Padrão</label>
                 <input
                   type="text"
-                  placeholder="Ex: 50mg, 1g, 2.5mg, 1 comprimido"
+                  placeholder="Ex: 50mg, 1g, 2.5mg"
                   value={dosage}
                   onChange={e => setDosage(e.target.value)}
                   className="input-field text-xs"
@@ -236,44 +236,40 @@ export const MedicationManager: React.FC = () => {
               </div>
 
               <div>
-                <label className="form-label">
-                  Categoria
-                </label>
+                <label className="form-label">Categoria</label>
                 <select
                   value={category}
                   onChange={e => setCategory(e.target.value as MedicationCategory)}
                   className="input-field text-xs"
                 >
-                  <option value="abortive">Abortivo / SOS (Triptanos/Específicos para Crise)</option>
-                  <option value="painkiller">Analgésico / Anti-inflamatório Comum</option>
-                  <option value="preventive">Uso Contínuo / Preventivo Diário</option>
+                  <option value="abortive">Abortivo / SOS (Crise)</option>
+                  <option value="painkiller">Analgésico / Anti-inflamatório</option>
+                  <option value="preventive">Uso Contínuo / Preventivo</option>
                   <option value="other">Outro</option>
                 </select>
               </div>
 
               <div>
-                <label className="form-label">
-                  Instruções / Observações
-                </label>
+                <label className="form-label">Observações</label>
                 <textarea
                   rows={2}
-                  placeholder="Ex: Tomar no máximo 2 ao dia; tomar junto com alimentação"
+                  placeholder="Posologia ou orientações médicas..."
                   value={notes}
                   onChange={e => setNotes(e.target.value)}
                   className="input-field text-xs resize-none"
                 />
               </div>
 
-              <label className="flex items-center gap-2.5 p-3 rounded-md bg-[var(--bg-secondary)] border border-[var(--card-border)] cursor-pointer">
+              <label className="flex items-center gap-2.5 p-3 rounded-[4px] bg-[var(--bg-secondary)] border border-[var(--card-border)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={isFavorite}
                   onChange={e => setIsFavorite(e.target.checked)}
-                  className="rounded border-[var(--card-border)] text-[var(--color-primary)] focus:ring-[var(--color-primary)]"
+                  className="rounded border-[var(--card-border)] accent-[var(--color-primary)]"
                 />
                 <div className="text-xs">
                   <p className="font-semibold text-[var(--text-primary)]">Adicionar aos Favoritos</p>
-                  <p className="text-[var(--text-muted)]">Aparecerá destacado na seleção do diário</p>
+                  <p className="text-[var(--text-muted)]">Exibir como atalho rápido no formulário</p>
                 </div>
               </label>
 

@@ -31,7 +31,6 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Filter crises by selected date range
   const getFilteredCrises = () => {
     if (dateRangeOption === 'all') return crises;
 
@@ -69,56 +68,43 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     }
   };
 
-  const handleExportCSV = () => {
-    exportToCSV(filtered);
-  };
-
-  const handleExportJSON = () => {
-    exportToJSON(filtered);
-  };
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in">
-      <div className="bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl w-full max-w-lg shadow-2xl overflow-hidden text-[var(--text-primary)] flex flex-col">
+    <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+      <div className="modal-content text-[var(--text-primary)]" style={{ maxWidth: '520px' }}>
         
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-[var(--bg-secondary)] border-b border-[var(--card-border)] flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Download className="w-4 h-4 text-[var(--text-secondary)]" />
-            <h2 className="text-base font-semibold text-[var(--text-primary)]">
-              Exportar & Relatórios
-            </h2>
-          </div>
+        <div className="px-5 py-4 bg-[var(--bg-secondary)] border-b border-[var(--card-border)] flex items-center justify-between">
+          <h2 className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
+            <Download className="w-4 h-4 text-[var(--color-primary)]" />
+            Exportar & Relatórios
+          </h2>
           <button
             onClick={onClose}
-            className="p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            className="btn btn-secondary p-1.5"
+            title="Fechar"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-4 sm:p-5 space-y-4">
-          
-          {/* Patient name & Date filters */}
-          <div className="space-y-3 p-3.5 rounded-md bg-[var(--bg-secondary)] border border-[var(--card-border)]">
+        <div className="p-5 space-y-4">
+          <div className="space-y-3.5 p-4 rounded-[6px] bg-[var(--bg-primary)] border border-[var(--card-border)]">
             <div>
-              <label className="form-label">
-                Nome do Paciente no Laudo
-              </label>
+              <label className="form-label">Nome do Paciente no Laudo</label>
               <input
                 type="text"
                 value={patientName}
                 onChange={e => setPatientName(e.target.value)}
-                placeholder="Ex: Seu Nome"
+                placeholder="Nome para o cabeçalho do PDF"
                 className="input-field text-xs"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="form-label mb-0 flex items-center gap-1.5">
+            <div>
+              <label className="form-label flex items-center gap-1.5">
                 <Calendar className="w-3 h-3 text-[var(--text-secondary)]" />
-                Período
+                Período Selecionado ({filtered.length} {filtered.length === 1 ? 'registro' : 'registros'})
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 {[
@@ -131,7 +117,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     key={opt.id}
                     type="button"
                     onClick={() => setDateRangeOption(opt.id as any)}
-                    className={`py-1.5 px-2 rounded-md text-xs font-medium border transition-all ${
+                    className={`py-1.5 px-2 rounded-[4px] text-xs font-semibold border transition-all cursor-pointer ${
                       dateRangeOption === opt.id
                         ? 'bg-[var(--color-primary)] text-[var(--bg-primary)] border-[var(--color-primary)] shadow-sm'
                         : 'bg-[var(--card-bg)] border-[var(--card-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)]'
@@ -144,68 +130,61 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             </div>
           </div>
 
-          {/* Export Options */}
           <div className="space-y-2.5">
-            
-            {/* Option 1: PDF Medical Report */}
-            <div className="p-3.5 rounded-md bg-[var(--card-bg)] border border-[var(--card-border)] flex items-center justify-between gap-3">
+            {/* PDF */}
+            <div className="p-3.5 rounded-[6px] bg-[var(--card-bg)] border border-[var(--card-border)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <FileText className="w-5 h-5 text-[var(--text-secondary)] flex-shrink-0" />
+                <FileText className="w-5 h-5 text-[var(--color-primary)] shrink-0" />
                 <div>
                   <h4 className="font-semibold text-xs sm:text-sm text-[var(--text-primary)]">Relatório Médico (PDF)</h4>
-                  <p className="text-[11px] text-[var(--text-muted)]">Pronto para consultas e laudos médicos</p>
+                  <p className="text-[11px] text-[var(--text-muted)]">Documento formatado para consultas médicas</p>
                 </div>
               </div>
-
               <button
                 onClick={handleExportPDF}
                 disabled={isExportingPDF || filtered.length === 0}
-                className="btn btn-primary text-xs py-1.5 px-3 disabled:opacity-40"
+                className="btn btn-primary text-xs py-1.5 px-3.5 disabled:opacity-40 shrink-0"
               >
                 {isExportingPDF ? 'Gerando...' : 'Baixar PDF'}
               </button>
             </div>
 
-            {/* Option 2: CSV */}
-            <div className="p-3.5 rounded-md bg-[var(--card-bg)] border border-[var(--card-border)] flex items-center justify-between gap-3">
+            {/* CSV */}
+            <div className="p-3.5 rounded-[6px] bg-[var(--card-bg)] border border-[var(--card-border)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <FileSpreadsheet className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+                <FileSpreadsheet className="w-5 h-5 text-[var(--color-above)] shrink-0" />
                 <div>
                   <h4 className="font-semibold text-xs sm:text-sm text-[var(--text-primary)]">Planilha (CSV)</h4>
-                  <p className="text-[11px] text-[var(--text-muted)]">Compatível com Excel e Planilhas</p>
+                  <p className="text-[11px] text-[var(--text-muted)]">Compatível com Excel e Google Sheets</p>
                 </div>
               </div>
-
               <button
-                onClick={handleExportCSV}
+                onClick={() => exportToCSV(filtered)}
                 disabled={filtered.length === 0}
-                className="btn btn-secondary text-xs py-1.5 px-3 disabled:opacity-40"
+                className="btn btn-secondary text-xs py-1.5 px-3.5 disabled:opacity-40 shrink-0"
               >
                 Baixar CSV
               </button>
             </div>
 
-            {/* Option 3: JSON */}
-            <div className="p-3.5 rounded-md bg-[var(--card-bg)] border border-[var(--card-border)] flex items-center justify-between gap-3">
+            {/* JSON */}
+            <div className="p-3.5 rounded-[6px] bg-[var(--card-bg)] border border-[var(--card-border)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <FileCode className="w-5 h-5 text-sky-500 flex-shrink-0" />
+                <FileCode className="w-5 h-5 text-sky-600 dark:text-sky-400 shrink-0" />
                 <div>
                   <h4 className="font-semibold text-xs sm:text-sm text-[var(--text-primary)]">Backup (JSON)</h4>
-                  <p className="text-[11px] text-[var(--text-muted)]">Arquivo de dados estruturados</p>
+                  <p className="text-[11px] text-[var(--text-muted)]">Dados estruturados para cópia de segurança</p>
                 </div>
               </div>
-
               <button
-                onClick={handleExportJSON}
+                onClick={() => exportToJSON(filtered)}
                 disabled={filtered.length === 0}
-                className="btn btn-secondary text-xs py-1.5 px-3 disabled:opacity-40"
+                className="btn btn-secondary text-xs py-1.5 px-3.5 disabled:opacity-40 shrink-0"
               >
                 Baixar JSON
               </button>
             </div>
-
           </div>
-
         </div>
 
       </div>

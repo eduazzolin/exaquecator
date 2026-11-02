@@ -1,6 +1,6 @@
 import { Medication } from '../types';
 
-export const APP_VERSION = '1.0.16';
+export const APP_VERSION = '1.0.17';
 
 export const COMMON_SYMPTOMS = [
   '☀️ Fotofobia (luz)',
@@ -94,16 +94,16 @@ export const DEFAULT_MEDICATIONS: Medication[] = [
 ];
 
 export const INTENSITY_COLORS: Record<number, { bg: string; text: string; border: string; label: string }> = {
-  1: { bg: 'bg-emerald-500/15', text: 'text-emerald-400', border: 'border-emerald-500/30', label: 'Mínima' },
-  2: { bg: 'bg-emerald-500/20', text: 'text-emerald-400', border: 'border-emerald-500/40', label: 'Leve' },
-  3: { bg: 'bg-teal-500/20', text: 'text-teal-400', border: 'border-teal-500/40', label: 'Leve' },
-  4: { bg: 'bg-yellow-500/20', text: 'text-yellow-400', border: 'border-yellow-500/40', label: 'Moderada' },
-  5: { bg: 'bg-yellow-500/25', text: 'text-yellow-400', border: 'border-yellow-500/50', label: 'Moderada' },
-  6: { bg: 'bg-amber-500/20', text: 'text-amber-400', border: 'border-amber-500/50', label: 'Moderada-Intensa' },
-  7: { bg: 'bg-orange-500/20', text: 'text-orange-400', border: 'border-orange-500/50', label: 'Intensa' },
-  8: { bg: 'bg-rose-500/20', text: 'text-rose-400', border: 'border-rose-500/50', label: 'Muito Intensa' },
-  9: { bg: 'bg-rose-500/30', text: 'text-rose-400', border: 'border-rose-500/60', label: 'Severa' },
-  10: { bg: 'bg-red-600/30', text: 'text-red-400', border: 'border-red-600/70', label: 'Insuportável' }
+  1: { bg: 'bg-emerald-500/10 dark:bg-emerald-500/15', text: 'text-emerald-700 dark:text-emerald-400', border: 'border-emerald-500/25 dark:border-emerald-500/30', label: 'Mínima' },
+  2: { bg: 'bg-emerald-500/15 dark:bg-emerald-500/20', text: 'text-emerald-700 dark:text-emerald-400', border: 'border-emerald-500/30 dark:border-emerald-500/40', label: 'Leve' },
+  3: { bg: 'bg-teal-500/15 dark:bg-teal-500/20', text: 'text-teal-700 dark:text-teal-400', border: 'border-teal-500/30 dark:border-teal-500/40', label: 'Leve' },
+  4: { bg: 'bg-yellow-500/15 dark:bg-yellow-500/20', text: 'text-yellow-800 dark:text-yellow-400', border: 'border-yellow-500/35 dark:border-yellow-500/40', label: 'Moderada' },
+  5: { bg: 'bg-yellow-500/20 dark:bg-yellow-500/25', text: 'text-yellow-800 dark:text-yellow-400', border: 'border-yellow-500/40 dark:border-yellow-500/50', label: 'Moderada' },
+  6: { bg: 'bg-amber-500/15 dark:bg-amber-500/20', text: 'text-amber-800 dark:text-amber-400', border: 'border-amber-500/35 dark:border-amber-500/50', label: 'Moderada-Intensa' },
+  7: { bg: 'bg-orange-500/15 dark:bg-orange-500/20', text: 'text-orange-800 dark:text-orange-400', border: 'border-orange-500/35 dark:border-orange-500/50', label: 'Intensa' },
+  8: { bg: 'bg-rose-500/15 dark:bg-rose-500/20', text: 'text-rose-700 dark:text-rose-400', border: 'border-rose-500/35 dark:border-rose-500/50', label: 'Muito Intensa' },
+  9: { bg: 'bg-rose-500/20 dark:bg-rose-500/30', text: 'text-rose-800 dark:text-rose-400', border: 'border-rose-500/45 dark:border-rose-500/60', label: 'Severa' },
+  10: { bg: 'bg-red-600/20 dark:bg-red-600/30', text: 'text-red-800 dark:text-red-400', border: 'border-red-600/50 dark:border-red-600/70', label: 'Insuportável' }
 };
 
 export const getIntensityColor = (level: number) => {

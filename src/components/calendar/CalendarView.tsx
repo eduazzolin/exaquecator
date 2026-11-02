@@ -26,6 +26,8 @@ import {
   eachDayOfInterval,
   isSameMonth,
   isSameDay,
+  isAfter,
+  startOfDay,
   format,
   addMonths,
   subMonths,
@@ -75,7 +77,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     }
   });
 
-  // Sync currentMonth when selectedCalendarDay changes to a different month
   useEffect(() => {
     if (selectedCalendarDay) {
       try {
@@ -91,10 +92,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(monthStart);
-  const startDate = startOfWeek(monthStart, { weekStartsOn: 0 }); // Sunday
+  const startDate = startOfWeek(monthStart, { weekStartsOn: 0 });
   const endDate = endOfWeek(monthEnd, { weekStartsOn: 0 });
 
   const days = eachDayOfInterval({ start: startDate, end: endDate });
+  const monthOnlyDays = eachDayOfInterval({ start: monthStart, end: monthEnd });
 
   const nextMonth = () => setCurrentMonth(addMonths(currentMonth, 1));
   const prevMonth = () => setCurrentMonth(subMonths(currentMonth, 1));
@@ -111,7 +113,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const daysWithCrisis = new Set(currentMonthCrises.map(c => c.date)).size;
   const painFreeDays = Math.max(0, totalDaysInMonth - daysWithCrisis);
 
-  // Selected Day's record in Calendar (only active when clicked by user)
   const activeCrisis = selectedCalendarDay ? crises.find(c => c.date === selectedCalendarDay) : null;
 
   const handleDelete = async () => {
@@ -122,24 +123,24 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   };
 
   const painFreePercentage = totalDaysInMonth > 0 ? Math.round((painFreeDays / totalDaysInMonth) * 100) : 100;
+  const crisisPercentage = 100 - painFreePercentage;
   const monthCrisesWithIntensity = currentMonthCrises.filter(c => c.intensity !== null && c.intensity !== undefined);
   const monthAvgIntensity = monthCrisesWithIntensity.length > 0
     ? (monthCrisesWithIntensity.reduce((acc, c) => acc + (c.intensity || 0), 0) / monthCrisesWithIntensity.length).toFixed(1)
     : '—';
 
-  // KPI: Dias desde a última crise registrada
   const { days: daysSinceLastCrisis, latestDate: lastCrisisDate } = getDaysSinceLastCrisis(crises);
+  const todayStart = startOfDay(new Date());
 
   return (
-    <div id="calendar-card" className="glass p-4 sm:p-6 space-y-6 animate-in scroll-mt-20">
-      {/* Calendar Section */}
+    <div id="calendar-card" className="glass p-5 sm:p-6 space-y-5 animate-in scroll-mt-20">
       <div className="space-y-4">
         
-        {/* Month Header & Quick Navigation */}
-        <div className="flex items-center justify-between pb-3 border-b border-[var(--card-border)]">
-          <div className="flex items-center gap-2.5">
-            <CalendarIcon className="w-4 h-4 text-[var(--text-secondary)]" />
-            <h3 className="text-sm sm:text-base font-semibold text-[var(--text-primary)] capitalize">
+        {/* Month Header & Quick Navigation (Budgeter Card Header Style) */}
+        <div className="flex items-center justify-between pb-3.5 border-b border-[var(--card-border)]">
+          <div className="flex items-center gap-2">
+            <CalendarIcon className="w-4 h-4 text-[var(--color-primary)]" />
+            <h3 className="text-base font-bold text-[var(--text-primary)] capitalize tracking-tight">
               {format(currentMonth, "MMMM 'de' yyyy", { locale: ptBR })}
             </h3>
           </div>
@@ -153,21 +154,21 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 setSelectedCalendarDay(todayStr);
                 onSelectDate(todayStr);
               }}
-              className="px-2.5 py-1 rounded-md bg-[var(--bg-secondary)] hover:bg-[var(--card-border)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors hidden sm:block border border-[var(--card-border)]"
+              className="btn btn-secondary py-1 px-2.5 text-xs hidden sm:inline-flex"
             >
               Hoje
             </button>
-            <div className="flex items-center rounded-md bg-[var(--bg-secondary)] border border-[var(--card-border)] p-0.5">
+            <div className="flex items-center rounded-[4px] bg-[var(--bg-secondary)] border border-[var(--card-border)] p-0.5">
               <button
                 onClick={prevMonth}
-                className="p-1 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="p-1 rounded-[3px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--card-bg)] transition-colors cursor-pointer"
                 title="Mês anterior"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={nextMonth}
-                className="p-1 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="p-1 rounded-[3px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--card-bg)] transition-colors cursor-pointer"
                 title="Próximo mês"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -176,79 +177,129 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           </div>
         </div>
 
-        {/* Micro-KPIs Grid (including Dias desde a última crise) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {/* KPI 1: Dias desde a última crise */}
+        {/* Budgeter-style KPI Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {/* KPI 1: Última Crise */}
           <div
-            className="p-2.5 rounded-md bg-[var(--bg-secondary)] border border-[var(--card-border)] text-center flex flex-col justify-between"
+            className="p-3 rounded-[6px] bg-[var(--bg-secondary)] border border-[var(--card-border)] flex flex-col justify-between"
             title="Dias decorridos desde a última crise registrada"
           >
-            <p className="text-[10px] uppercase font-semibold text-[var(--text-muted)] tracking-wider truncate">
+            <span className="text-[10px] uppercase font-semibold text-[var(--text-secondary)] tracking-wider truncate">
               Última Crise
-            </p>
-            <p className={`text-sm sm:text-base font-bold mt-0.5 ${
+            </span>
+            <span className={`font-display text-lg sm:text-xl font-extrabold mt-1 leading-tight ${
               daysSinceLastCrisis === null
                 ? 'text-[var(--text-muted)]'
                 : daysSinceLastCrisis === 0
-                ? 'text-amber-500'
-                : 'text-emerald-600 dark:text-emerald-400'
+                ? 'text-amber-600 dark:text-amber-400'
+                : 'text-[var(--color-above)]'
             }`}>
               {daysSinceLastCrisis !== null
-                ? (daysSinceLastCrisis === 0 ? '0 dias' : `${daysSinceLastCrisis} dia${daysSinceLastCrisis === 1 ? '' : 's'}`)
+                ? (daysSinceLastCrisis === 0 ? 'Hoje' : `${daysSinceLastCrisis}d`)
                 : '—'}
-            </p>
-            <span className="text-[10px] text-[var(--text-muted)] truncate">
+            </span>
+            <span className="text-[10px] text-[var(--text-muted)] truncate mt-0.5">
               {daysSinceLastCrisis !== null
-                ? (daysSinceLastCrisis === 0 ? 'Hoje' : daysSinceLastCrisis === 1 ? 'Ontem' : `desde ${format(parseISO(lastCrisisDate!), 'dd/MM')}`)
+                ? (daysSinceLastCrisis === 0 ? '0 dias livres' : daysSinceLastCrisis === 1 ? 'desde ontem' : `desde ${format(parseISO(lastCrisisDate!), 'dd/MM')}`)
                 : 'Sem crises'}
             </span>
           </div>
 
           {/* KPI 2: Dias Livres */}
-          <div className="p-2.5 rounded-md bg-[var(--bg-secondary)] border border-[var(--card-border)] text-center flex flex-col justify-between">
-            <p className="text-[10px] uppercase font-semibold text-[var(--text-muted)] tracking-wider truncate">Dias Livres</p>
-            <p className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+          <div className="p-3 rounded-[6px] bg-[var(--bg-secondary)] border border-[var(--card-border)] flex flex-col justify-between">
+            <span className="text-[10px] uppercase font-semibold text-[var(--text-secondary)] tracking-wider truncate">
+              Dias Livres
+            </span>
+            <span className="font-display text-lg sm:text-xl font-extrabold text-[var(--color-above)] mt-1 leading-tight">
               {painFreeDays}d
-            </p>
-            <span className="text-[10px] text-[var(--text-muted)] truncate">
+            </span>
+            <span className="text-[10px] text-[var(--text-muted)] truncate mt-0.5">
               {painFreePercentage}% do mês
             </span>
           </div>
 
           {/* KPI 3: Com Registro */}
-          <div className="p-2.5 rounded-md bg-[var(--bg-secondary)] border border-[var(--card-border)] text-center flex flex-col justify-between">
-            <p className="text-[10px] uppercase font-semibold text-[var(--text-muted)] tracking-wider truncate">Com Registro</p>
-            <p className="text-sm sm:text-base font-bold text-[var(--text-primary)] mt-0.5">
-              {daysWithCrisis} dia{daysWithCrisis === 1 ? '' : 's'}
-            </p>
-            <span className="text-[10px] text-[var(--text-muted)] truncate">
-              neste mês
+          <div className="p-3 rounded-[6px] bg-[var(--bg-secondary)] border border-[var(--card-border)] flex flex-col justify-between">
+            <span className="text-[10px] uppercase font-semibold text-[var(--text-secondary)] tracking-wider truncate">
+              Com Registro
+            </span>
+            <span className="font-display text-lg sm:text-xl font-extrabold text-[var(--text-primary)] mt-1 leading-tight">
+              {daysWithCrisis}d
+            </span>
+            <span className="text-[10px] text-[var(--text-muted)] truncate mt-0.5">
+              de {totalDaysInMonth} dias
             </span>
           </div>
 
           {/* KPI 4: Média de Dor */}
-          <div className="p-2.5 rounded-md bg-[var(--bg-secondary)] border border-[var(--card-border)] text-center flex flex-col justify-between">
-            <p className="text-[10px] uppercase font-semibold text-[var(--text-muted)] tracking-wider truncate">Média de Dor</p>
-            <p className="text-sm sm:text-base font-bold text-[var(--color-below)] mt-0.5">
+          <div className="p-3 rounded-[6px] bg-[var(--bg-secondary)] border border-[var(--card-border)] flex flex-col justify-between">
+            <span className="text-[10px] uppercase font-semibold text-[var(--text-secondary)] tracking-wider truncate">
+              Média de Dor
+            </span>
+            <span className={`font-display text-lg sm:text-xl font-extrabold mt-1 leading-tight ${
+              monthAvgIntensity !== '—' ? 'text-[var(--color-below)]' : 'text-[var(--text-muted)]'
+            }`}>
               {monthAvgIntensity !== '—' ? `${monthAvgIntensity}/10` : '—'}
-            </p>
-            <span className="text-[10px] text-[var(--text-muted)] truncate">
+            </span>
+            <span className="text-[10px] text-[var(--text-muted)] truncate mt-0.5">
               escala 1 a 10
             </span>
           </div>
         </div>
 
+        {/* Budgeter Signature Segmented Monthly Bar */}
+        <div className="p-3 rounded-[6px] bg-[var(--bg-secondary)]/60 border border-[var(--card-border)] space-y-2">
+          <div className="flex items-center justify-between text-[11px]">
+            <div className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[var(--color-above)] inline-block shrink-0" />
+              <span className="font-bold text-[var(--color-above)]">{painFreePercentage}% Sem Dor</span>
+              <span className="text-[var(--text-muted)]">({painFreeDays}d)</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[var(--color-below)] inline-block shrink-0" />
+              <span className="font-bold text-[var(--color-below)]">{crisisPercentage}% Registrado</span>
+              <span className="text-[var(--text-muted)]">({daysWithCrisis}d)</span>
+            </div>
+          </div>
+
+          <div className="segmented-progress-bar">
+            {monthOnlyDays.map(d => {
+              const dStr = format(d, 'yyyy-MM-dd');
+              const dayRec = crises.find(c => c.date === dStr);
+              const isFuture = isAfter(startOfDay(d), todayStart);
+
+              let segClass = 'segment-positive';
+              if (dayRec) {
+                if (dayRec.type === 'milagre') segClass = 'segment-positive';
+                else if (dayRec.type === 'presenca') segClass = 'segment-presenca';
+                else if (dayRec.type === 'aura') segClass = 'segment-aura';
+                else segClass = 'segment-negative';
+              } else if (isFuture) {
+                segClass = 'segment-future';
+              }
+
+              return (
+                <div
+                  key={dStr}
+                  className={`progress-segment ${segClass}`}
+                  title={`${format(d, 'dd/MM')}: ${dayRec ? (dayRec.type || 'Episódio') : isFuture ? 'Dia futuro' : 'Sem dor'}`}
+                />
+              );
+            })}
+          </div>
+        </div>
+
         {/* Main Calendar Grid */}
         <div>
-          <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-1.5 text-center">
+          <div className="grid grid-cols-7 gap-1 sm:gap-1.5 mb-1.5 text-center">
             {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(d => (
-              <div key={d} className="text-[11px] font-medium text-[var(--text-muted)] py-1">
+              <div key={d} className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] py-1">
                 {d}
               </div>
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-1 sm:gap-2">
+          <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
             {days.map(day => {
               const formattedDayStr = format(day, 'yyyy-MM-dd');
               const isCurrentMonthDay = isSameMonth(day, monthStart);
@@ -259,22 +310,21 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
               const intensity = crisis?.intensity ?? null;
               const crisisType = crisis?.type ?? (crisis ? 'dor' : null);
 
-              // Background cell fill color based on type
+              // Background cell fill color based on category (Mandatory Rule 1.5)
               let cellBgColor = 'bg-[var(--card-bg)] border-[var(--card-border)] text-[var(--text-secondary)]';
               let typeBadge = null;
 
               if (crisis) {
                 if (crisisType === 'milagre') {
-                  cellBgColor = 'bg-emerald-500/20 dark:bg-emerald-500/25 border-emerald-500/40 text-emerald-900 dark:text-emerald-100 font-medium';
+                  cellBgColor = 'bg-emerald-500/20 dark:bg-emerald-500/25 border-emerald-500/45 text-emerald-950 dark:text-emerald-100 font-medium';
                   typeBadge = '🍀';
                 } else if (crisisType === 'presenca') {
-                  cellBgColor = 'bg-sky-500/20 dark:bg-sky-500/25 border-sky-500/40 text-sky-900 dark:text-sky-100 font-medium';
+                  cellBgColor = 'bg-sky-500/20 dark:bg-sky-500/25 border-sky-500/45 text-sky-950 dark:text-sky-100 font-medium';
                   typeBadge = '🌀';
                 } else if (crisisType === 'aura') {
-                  cellBgColor = 'bg-violet-500/20 dark:bg-violet-500/25 border-violet-500/40 text-violet-900 dark:text-violet-100 font-medium';
+                  cellBgColor = 'bg-violet-500/20 dark:bg-violet-500/25 border-violet-500/45 text-violet-950 dark:text-violet-100 font-medium';
                   typeBadge = '✨';
                 } else {
-                  // Default to dor (color intensity tint)
                   if (intensity !== null && intensity >= 8) {
                     cellBgColor = 'bg-rose-500/25 dark:bg-rose-500/30 border-rose-500/50 text-rose-950 dark:text-rose-100 font-medium';
                   } else if (intensity !== null && intensity >= 5) {
@@ -300,17 +350,17 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       onSelectDate(formattedDayStr);
                     }
                   }}
-                  className={`min-h-[48px] sm:min-h-[56px] p-1 sm:p-1.5 rounded-md border text-left transition-all relative flex flex-col justify-between ${
+                  className={`min-h-[50px] sm:min-h-[58px] p-1 sm:p-1.5 rounded-[5px] border text-left transition-all relative flex flex-col justify-between cursor-pointer ${
                     !isCurrentMonthDay
                       ? 'opacity-20 border-transparent bg-transparent pointer-events-none'
                       : isSelected
-                      ? `${cellBgColor} ring-2 ring-[var(--color-primary)] shadow-md z-10 scale-[1.02]`
-                      : `${cellBgColor} hover:border-[var(--card-border-hover)] hover:opacity-90`
+                      ? `${cellBgColor} ring-2 ring-[var(--color-primary)] shadow-md z-10`
+                      : `${cellBgColor} hover:border-[var(--card-border-hover)]`
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
                     <span
-                      className={`text-xs rounded w-5 h-5 flex items-center justify-center font-semibold ${
+                      className={`text-xs rounded-[3px] w-5 h-5 flex items-center justify-center font-semibold ${
                         isToday
                           ? 'bg-[var(--color-primary)] text-[var(--bg-primary)] shadow-sm'
                           : isSelected
@@ -338,15 +388,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   {crisis ? (
                     <div className="mt-0.5 flex items-center justify-between text-[10px] font-semibold">
                       {intensity !== null ? (
-                        <span className="px-1 py-0.2 rounded bg-black/10 dark:bg-white/10">
+                        <span className="px-1 rounded-[3px] bg-black/10 dark:bg-white/10">
                           {intensity}/10
                         </span>
                       ) : (
-                        <span className="capitalize opacity-80">{crisisType || 'Crise'}</span>
+                        <span className="capitalize opacity-85 truncate">{crisisType || 'Crise'}</span>
                       )}
 
                       {hasMedications && totalMedsCount > 1 && (
-                        <span className="text-[9px] opacity-75 font-mono">
+                        <span className="text-[9px] opacity-80 font-mono">
                           {totalMedsCount}x
                         </span>
                       )}
@@ -360,47 +410,44 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           </div>
 
           {/* Color Legend */}
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-4 mt-2 border-t border-[var(--card-border)] text-xs text-[var(--text-muted)]">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-4 mt-3 border-t border-[var(--card-border)] text-[11px] text-[var(--text-muted)]">
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded bg-emerald-500/25 border border-emerald-500/50" />
+              <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-500/25 border border-emerald-500/50" />
               <span>🍀 Milagre</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded bg-sky-500/25 border border-sky-500/50" />
+              <span className="w-2.5 h-2.5 rounded-[2px] bg-sky-500/25 border border-sky-500/50" />
               <span>🌀 Presença</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded bg-orange-500/25 border border-orange-500/50" />
+              <span className="w-2.5 h-2.5 rounded-[2px] bg-orange-500/25 border border-orange-500/50" />
               <span>💥 Dor</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded bg-violet-500/25 border border-violet-500/50" />
+              <span className="w-2.5 h-2.5 rounded-[2px] bg-violet-500/25 border border-violet-500/50" />
               <span>✨ Aura</span>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               <span>💊</span>
-              <span>Remédio Tomado</span>
+              <span>Medicação</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded bg-[var(--card-bg)] border border-[var(--card-border)]" />
-              <span>⚪ Sem Registro</span>
+              <span className="w-2.5 h-2.5 rounded-[2px] bg-[var(--card-bg)] border border-[var(--card-border)]" />
+              <span>Sem Registro</span>
             </div>
           </div>
         </div>
-
       </div>
 
-      {/* SECTION: Details of the Selected Day (Only appears when a calendar day is clicked) */}
+      {/* Selected Day Details Panel */}
       {selectedCalendarDay && (
-        <div className="pt-6 border-t border-[var(--card-border)] space-y-3.5 animate-in">
-          
-          {/* Header of details */}
+        <div className="pt-5 border-t border-[var(--card-border)] space-y-3.5 animate-in">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--card-border)]">
             <div>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 Detalhes do Dia Selecionado
               </span>
-              <h4 className="text-sm sm:text-base font-semibold text-[var(--text-primary)] mt-0.5 flex items-center gap-2">
+              <h4 className="text-sm sm:text-base font-bold text-[var(--text-primary)] mt-0.5 flex items-center gap-2 capitalize">
                 <CalendarIcon className="w-4 h-4 text-[var(--text-secondary)]" />
                 {formatDateFull(selectedCalendarDay)}
               </h4>
@@ -418,7 +465,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   </button>
                   <button
                     onClick={handleDelete}
-                    className="p-1.5 rounded-md border border-rose-500/20 bg-rose-500/10 text-[var(--color-below)] hover:bg-rose-500/20 transition-colors"
+                    className="btn btn-danger p-1.5"
                     title="Excluir este registro"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -437,29 +484,26 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedCalendarDay(null)}
-                className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] border border-transparent hover:border-[var(--card-border)] transition-colors ml-1"
-                title="Fechar detalhes do dia"
+                className="btn btn-secondary p-1.5"
+                title="Fechar detalhes"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          {/* Content of details */}
           {activeCrisis ? (
             <div className="space-y-3">
-              
-              {/* Type, Intensity, and Start Time Badges */}
               <div className="flex flex-wrap items-center gap-2">
                 {activeCrisis.startTime && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--bg-secondary)] border border-[var(--card-border)] text-[var(--text-primary)]">
+                  <span className="badge badge-neutral normal-case text-[var(--text-primary)]">
                     <Clock className="w-3 h-3 text-[var(--text-secondary)]" />
                     {formatPeriod(activeCrisis.startTime)}
                   </span>
                 )}
 
                 {activeCrisis.type && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--bg-secondary)] border border-[var(--card-border)] text-[var(--text-primary)]">
+                  <span className="badge badge-neutral normal-case text-[var(--text-primary)]">
                     {activeCrisis.type === 'milagre' && '🍀 Milagre'}
                     {activeCrisis.type === 'presenca' && '🌀 Presença'}
                     {activeCrisis.type === 'dor' && '💥 Dor'}
@@ -472,17 +516,16 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 )}
 
                 {activeCrisis.type !== 'milagre' && activeCrisis.painLocation && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-500/10 border border-indigo-500/20 text-indigo-700 dark:text-indigo-300">
+                  <span className="badge badge-neutral normal-case text-[var(--text-primary)]">
                     {activeCrisis.painLocation === 'esquerda' ? '⬅️ Esquerda' : activeCrisis.painLocation === 'direita' ? '➡️ Direita' : '↔️ Mista'}
                   </span>
                 )}
               </div>
 
-              {/* Medications Taken */}
               {activeCrisis.medicationsTaken && activeCrisis.medicationsTaken.length > 0 && (
-                <div className="space-y-1.5 p-3 rounded-md bg-[var(--bg-secondary)] border border-[var(--card-border)]">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5">
-                    <Pill className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+                <div className="space-y-1.5 p-3 rounded-[6px] bg-[var(--bg-secondary)] border border-[var(--card-border)]">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5">
+                    <Pill className="w-3.5 h-3.5" />
                     Medicamentos Tomados
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -498,7 +541,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       return (
                         <span
                           key={idx}
-                          className="px-2.5 py-1 rounded-md bg-[var(--card-bg)] border border-[var(--card-border)] text-xs text-[var(--text-primary)]"
+                          className="px-2.5 py-1 rounded-[4px] bg-[var(--card-bg)] border border-[var(--card-border)] text-xs text-[var(--text-primary)]"
                         >
                           💊 {qty}<strong>{m.name}</strong> {m.dosage ? `(${m.dosage})` : ''}
                           <span className="text-[11px] text-[var(--text-muted)]">{reliefText}</span>
@@ -509,16 +552,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 </div>
               )}
 
-              {/* Symptoms and Triggers */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {activeCrisis.symptoms && activeCrisis.symptoms.length > 0 && (
-                  <div className="p-3 rounded-md bg-[var(--bg-secondary)] border border-[var(--card-border)] space-y-1">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-[var(--text-secondary)]" /> Sintomas
+                  <div className="p-3 rounded-[6px] bg-[var(--bg-secondary)] border border-[var(--card-border)] space-y-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1">
+                      <Sparkles className="w-3 h-3" /> Sintomas
                     </p>
                     <div className="flex flex-wrap gap-1">
                       {activeCrisis.symptoms.map((s, idx) => (
-                        <span key={idx} className="px-2 py-0.5 rounded bg-[var(--card-bg)] border border-[var(--card-border)] text-xs text-[var(--text-secondary)]">
+                        <span key={idx} className="px-2 py-0.5 rounded-[4px] bg-[var(--card-bg)] border border-[var(--card-border)] text-xs text-[var(--text-secondary)]">
                           {s}
                         </span>
                       ))}
@@ -527,13 +569,13 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 )}
 
                 {activeCrisis.triggers && activeCrisis.triggers.length > 0 && (
-                  <div className="p-3 rounded-md bg-[var(--bg-secondary)] border border-[var(--card-border)] space-y-1">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1">
+                  <div className="p-3 rounded-[6px] bg-[var(--bg-secondary)] border border-[var(--card-border)] space-y-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1">
                       <AlertTriangle className="w-3 h-3 text-amber-500" /> Gatilhos
                     </p>
                     <div className="flex flex-wrap gap-1">
                       {activeCrisis.triggers.map((t, idx) => (
-                        <span key={idx} className="px-2 py-0.5 rounded bg-[var(--card-bg)] border border-[var(--card-border)] text-xs text-amber-600 dark:text-amber-300">
+                        <span key={idx} className="px-2 py-0.5 rounded-[4px] bg-[var(--card-bg)] border border-[var(--card-border)] text-xs text-amber-700 dark:text-amber-300">
                           {t}
                         </span>
                       ))}
@@ -542,10 +584,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 )}
               </div>
 
-              {/* Notes */}
               {activeCrisis.notes && (
-                <div className="p-3 rounded-md bg-[var(--bg-secondary)] border border-[var(--card-border)] space-y-1">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1">
+                <div className="p-3 rounded-[6px] bg-[var(--bg-secondary)] border border-[var(--card-border)] space-y-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1">
                     <FileText className="w-3 h-3 text-[var(--text-muted)]" /> Observações
                   </p>
                   <p className="text-xs text-[var(--text-secondary)] whitespace-pre-wrap">
@@ -553,20 +594,18 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   </p>
                 </div>
               )}
-
             </div>
           ) : (
             <div className="py-4 text-center space-y-1">
-              <CheckCircle2 className="w-6 h-6 text-emerald-500 mx-auto" />
+              <CheckCircle2 className="w-6 h-6 text-[var(--color-above)] mx-auto" />
               <p className="text-xs font-semibold text-[var(--text-primary)]">
-                Nenhum registro de crise salvo para este dia
+                Nenhum registro salvo para este dia
               </p>
               <p className="text-[11px] text-[var(--text-muted)]">
-                Clique em &quot;Registrar este Dia&quot; se desejar adicionar sintomas, dor ou remédios tomados.
+                Clique em &quot;Registrar este Dia&quot; para adicionar um episódio.
               </p>
             </div>
           )}
-
         </div>
       )}
     </div>

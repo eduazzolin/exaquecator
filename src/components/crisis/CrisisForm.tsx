@@ -5,7 +5,20 @@ import { getIntensityColor, PERIOD_OPTIONS } from '../../utils/constants';
 import { formatDateFull } from '../../utils/dateUtils';
 import { TagPicker } from '../common/TagPicker';
 import { MiniDatePicker } from '../common/MiniDatePicker';
-import { Plus, Minus, Pill, Save, Check, X, Trash2, CheckCircle2, ChevronUp, Sparkles, Pencil } from 'lucide-react';
+import {
+  Plus,
+  Minus,
+  Pill,
+  Save,
+  Check,
+  X,
+  Trash2,
+  CheckCircle2,
+  ChevronUp,
+  SlidersHorizontal,
+  Pencil,
+  ClipboardList
+} from 'lucide-react';
 
 interface CrisisFormProps {
   selectedDate: string;
@@ -43,7 +56,6 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
     addCustomTrigger
   } = useData();
 
-  // Find if there is an existing record for the selected date
   const existingCrisis = crises.find(c => c.date === selectedDate);
 
   const [startTime, setStartTime] = useState<string>('');
@@ -56,12 +68,10 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
   const [notes, setNotes] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Custom med input state
   const [isAddingCustomMed, setIsAddingCustomMed] = useState(false);
   const [customMedName, setCustomMedName] = useState('');
   const [customMedDosage, setCustomMedDosage] = useState('');
 
-  // Sync form whenever selectedDate or crises list changes
   useEffect(() => {
     if (existingCrisis) {
       setStartTime(existingCrisis.startTime || '');
@@ -92,7 +102,6 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
     setIntensity(intensity === num ? null : num);
   };
 
-  // Toggle medication from catalog buttons
   const toggleMedication = (name: string, defaultDosage: string, medId?: string) => {
     const existingIndex = medicationsTaken.findIndex(m => m.name.toLowerCase() === name.toLowerCase());
     if (existingIndex >= 0) {
@@ -203,29 +212,30 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
 
   const currentColor = intensity !== null ? getIntensityColor(intensity) : null;
 
-  // Estado colapsado inicial com botão de Registrar ou Editar
+  // Compact Quick-Action Bar (Budgeter Formal Card Style)
   if (!isFormExpanded) {
     return (
       <div
-        className={`p-4 sm:p-5 rounded-2xl shadow-sm transition-all duration-200 border flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 ${
+        className={`p-4 sm:p-5 rounded-[8px] transition-all duration-200 border flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 ${
           existingCrisis
-            ? 'bg-amber-500/[0.04] dark:bg-amber-500/[0.07] border-amber-500/40 ring-1 ring-amber-500/25 shadow-md shadow-amber-500/5'
-            : 'glass border-[var(--card-border)]'
+            ? 'bg-amber-50/90 dark:bg-amber-500/[0.08] border-amber-500/50 ring-1 ring-amber-500/20 shadow-sm'
+            : 'glass'
         }`}
       >
         <div className="flex flex-wrap items-center gap-3">
-          {/* Seletor de Data */}
-          <div>
-            <MiniDatePicker
-              value={selectedDate}
-              onChange={onDateChange}
-            />
+          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)] mr-1">
+            <ClipboardList className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
+            <span>Registro Diário</span>
           </div>
 
-          {/* Resumo ou Status do Dia */}
+          <MiniDatePicker
+            value={selectedDate}
+            onChange={onDateChange}
+          />
+
           {existingCrisis ? (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1.5">
+              <span className="badge bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/35">
                 <span>
                   {existingCrisis.type === 'presenca' ? '🌀' : existingCrisis.type === 'dor' ? '💥' : existingCrisis.type === 'aura' ? '✨' : '🍀'}
                 </span>
@@ -236,26 +246,24 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
               </span>
 
               {existingCrisis.medicationsTaken && existingCrisis.medicationsTaken.length > 0 && (
-                <span className="text-xs px-2 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center gap-1 font-medium">
+                <span className="badge badge-neutral normal-case font-semibold text-[var(--text-secondary)]">
                   💊 {existingCrisis.medicationsTaken.length} {existingCrisis.medicationsTaken.length === 1 ? 'remédio' : 'remédios'}
                 </span>
               )}
             </div>
           ) : (
-            <span className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500/60 inline-block" />
-              Nenhum registro para esta data
+            <span className="badge badge-above normal-case font-medium">
+              ✓ Sem registro nesta data
             </span>
           )}
         </div>
 
-        {/* Botão de Ação: Registrar ou Editar */}
         <div className="flex items-center gap-2 self-stretch sm:self-auto">
           {existingCrisis ? (
             <button
               type="button"
               onClick={() => setExpanded(true)}
-              className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-all flex items-center justify-center gap-2 shadow-sm shadow-amber-500/20 active:scale-95 cursor-pointer"
+              className="btn w-full sm:w-auto px-4 py-2 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950 shadow-sm cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Editar Registro</span>
@@ -264,7 +272,7 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
             <button
               type="button"
               onClick={() => setExpanded(true)}
-              className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold btn btn-primary transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer shadow-sm"
+              className="btn btn-primary w-full sm:w-auto px-4 py-2 text-xs cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Registrar Episódio</span>
@@ -277,38 +285,34 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
 
   return (
     <div
-      className={`p-5 sm:p-7 space-y-6 sm:space-y-7 rounded-2xl shadow-sm transition-all duration-200 border ${
+      className={`p-5 sm:p-6 space-y-6 rounded-[8px] transition-all duration-200 border ${
         existingCrisis
-          ? 'bg-amber-500/[0.04] dark:bg-amber-500/[0.07] border-amber-500/40 ring-1 ring-amber-500/25 shadow-md shadow-amber-500/5'
-          : 'glass border-[var(--card-border)]'
+          ? 'bg-amber-50/90 dark:bg-amber-500/[0.08] border-amber-500/50 ring-1 ring-amber-500/25 shadow-md'
+          : 'glass'
       }`}
     >
       {/* Banner Exclusivo do Modo de Edição */}
       {existingCrisis && (
-        <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-medium animate-in">
+        <div className="flex items-center justify-between px-3.5 py-2.5 rounded-[4px] bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-xs font-medium animate-in">
           <div className="flex items-center gap-2">
-            <Pencil className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-            <span><strong>Modo de Edição:</strong> Você está alterando o registro existente deste dia.</span>
+            <Pencil className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
+            <span><strong>Modo de Edição:</strong> Alterando registro salvo desta data.</span>
           </div>
-          <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-md border border-amber-500/30 shrink-0">
+          <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-[4px] border border-amber-500/35 shrink-0">
             Editando
           </span>
         </div>
       )}
-      
-      {/* 1. Barra Superior: Data, Período, Status e Botão Recolher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-5 sm:pb-6 border-b border-[var(--card-border)]">
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Seletor de Data */}
-          <div>
-            <MiniDatePicker
-              value={selectedDate}
-              onChange={onDateChange}
-            />
-          </div>
 
-          {/* Segmented Control de Período */}
-          <div className="flex items-center p-1 bg-[var(--bg-secondary)] border border-[var(--card-border)] rounded-xl text-xs">
+      {/* 1. Barra Superior: Título, Data, Período e Recolher */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-4 border-b border-[var(--card-border)]">
+        <div className="flex flex-wrap items-center gap-3">
+          <MiniDatePicker
+            value={selectedDate}
+            onChange={onDateChange}
+          />
+
+          <div className="flex items-center p-0.5 bg-[var(--bg-secondary)] border border-[var(--card-border)] rounded-[6px] text-xs">
             {PERIOD_OPTIONS.map(opt => {
               const isSelected = startTime === opt.id;
               return (
@@ -316,10 +320,10 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => setStartTime(isSelected ? '' : opt.id)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+                  className={`px-2.5 py-1 rounded-[4px] text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
                     isSelected
                       ? 'bg-[var(--card-bg)] text-[var(--text-primary)] shadow-sm font-semibold border border-[var(--card-border)]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
                   }`}
                 >
                   <span>{opt.icon}</span>
@@ -330,13 +334,12 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
           </div>
         </div>
 
-        {/* Status / Ações Rápidas */}
         <div className="flex items-center gap-2 self-start sm:self-center">
           {!existingCrisis && (
             <button
               type="button"
               onClick={handleMarkPainFree}
-              className="badge bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors text-xs px-2.5 py-1 cursor-pointer"
+              className="badge badge-above cursor-pointer hover:opacity-85 transition-opacity py-1"
             >
               <CheckCircle2 className="w-3.5 h-3.5" /> Dia Livre de Dor
             </button>
@@ -345,7 +348,7 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
           <button
             type="button"
             onClick={() => setExpanded(false)}
-            className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-2.5 py-1.5 rounded-xl border border-[var(--card-border)] hover:bg-[var(--bg-secondary)] transition-all flex items-center gap-1 cursor-pointer"
+            className="btn btn-secondary py-1.5 px-2.5 text-xs"
             title="Recolher formulário"
           >
             <ChevronUp className="w-3.5 h-3.5" />
@@ -354,18 +357,12 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
         </div>
       </div>
 
-      {/* Formulário Principal Direto na Tela */}
-      <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-7">
+      {/* Formulário Completo e Direto na Tela */}
+      <form onSubmit={handleSubmit} className="space-y-6">
         
-        {/* 2. TIPO DO EPISÓDIO COM IDENTIDADE CLÍNICA */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <label className="text-[11px] font-bold tracking-wider text-[var(--text-secondary)] uppercase">
-              Tipo do Episódio
-            </label>
-            <span className="text-[11px] text-[var(--text-muted)]">Toque para selecionar</span>
-          </div>
-
+        {/* 2. TIPO DO EPISÓDIO */}
+        <div>
+          <label className="form-label">Tipo do Episódio</label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {[
               {
@@ -373,36 +370,36 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
                 label: 'Presença',
                 emoji: '🌀',
                 desc: 'Sensação ou pródromo',
-                selectedClasses: 'border-sky-500/50 bg-sky-500/10 text-sky-700 dark:text-sky-300 ring-1 ring-sky-500/30',
-                badgeClasses: 'bg-sky-500 text-white dark:text-slate-900',
-                descClasses: 'text-sky-600/80 dark:text-sky-300/80'
+                selectedClasses: 'border-sky-500/60 bg-sky-500/10 text-sky-800 dark:text-sky-200 ring-1 ring-sky-500/30',
+                badgeClasses: 'bg-sky-600 text-white',
+                descClasses: 'text-sky-700/80 dark:text-sky-300/80'
               },
               {
                 id: 'dor' as CrisisType,
                 label: 'Dor',
                 emoji: '💥',
                 desc: 'Cefaleia ou enxaqueca',
-                selectedClasses: 'border-rose-500/50 bg-rose-500/10 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500/30',
-                badgeClasses: 'bg-rose-500 text-white dark:text-slate-900',
-                descClasses: 'text-rose-600/80 dark:text-rose-300/80'
+                selectedClasses: 'border-rose-500/60 bg-rose-500/10 text-rose-800 dark:text-rose-200 ring-1 ring-rose-500/30',
+                badgeClasses: 'bg-rose-600 text-white',
+                descClasses: 'text-rose-700/80 dark:text-rose-300/80'
               },
               {
                 id: 'aura' as CrisisType,
                 label: 'Aura',
                 emoji: '✨',
-                desc: 'O capeta',
-                selectedClasses: 'border-violet-500/50 bg-violet-500/10 text-violet-700 dark:text-violet-300 ring-1 ring-violet-500/30',
-                badgeClasses: 'bg-violet-500 text-white dark:text-slate-900',
-                descClasses: 'text-violet-600/80 dark:text-violet-300/80'
+                desc: 'Visual ou sensorial',
+                selectedClasses: 'border-violet-500/60 bg-violet-500/10 text-violet-800 dark:text-violet-200 ring-1 ring-violet-500/30',
+                badgeClasses: 'bg-violet-600 text-white',
+                descClasses: 'text-violet-700/80 dark:text-violet-300/80'
               },
               {
                 id: 'milagre' as CrisisType,
                 label: 'Milagre',
                 emoji: '🍀',
-                desc: 'vai entender',
-                selectedClasses: 'border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
-                badgeClasses: 'bg-emerald-500 text-white dark:text-slate-900',
-                descClasses: 'text-emerald-600/80 dark:text-emerald-300/80'
+                desc: 'Gatilho sem crise',
+                selectedClasses: 'border-emerald-500/60 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 ring-1 ring-emerald-500/30',
+                badgeClasses: 'bg-emerald-600 text-white',
+                descClasses: 'text-emerald-700/80 dark:text-emerald-300/80'
               }
             ].map(opt => {
               const isSelected = type === opt.id;
@@ -411,26 +408,26 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => handleTypeClick(opt.id)}
-                  className={`p-3 sm:p-3.5 rounded-xl border text-left transition-all ${
+                  className={`p-3 rounded-[6px] border text-left transition-all cursor-pointer ${
                     isSelected
                       ? `${opt.selectedClasses} shadow-sm`
-                      : 'bg-[var(--bg-secondary)] border-[var(--card-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)]'
+                      : 'bg-[var(--card-bg)] border-[var(--card-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)]'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-base sm:text-lg">{opt.emoji}</span>
+                      <span className="text-base">{opt.emoji}</span>
                       <span className="text-xs sm:text-sm font-semibold text-[var(--text-primary)]">{opt.label}</span>
                     </div>
                     {isSelected ? (
-                      <div className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${opt.badgeClasses}`}>
+                      <div className={`w-4 h-4 rounded-full flex items-center justify-center ${opt.badgeClasses}`}>
                         <Check className="w-2.5 h-2.5 stroke-[3]" />
                       </div>
                     ) : (
                       <div className="w-3.5 h-3.5 rounded-full border border-[var(--card-border)]" />
                     )}
                   </div>
-                  <p className={`text-[11px] pl-6 sm:pl-7 ${isSelected ? opt.descClasses : 'text-[var(--text-muted)]'}`}>
+                  <p className={`text-[11px] pl-6 ${isSelected ? opt.descClasses : 'text-[var(--text-muted)]'}`}>
                     {opt.desc}
                   </p>
                 </button>
@@ -439,280 +436,260 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
           </div>
         </div>
 
-        {/* 3. MEDICAMENTOS TOMADOS (Oculto no tipo milagre) */}
+        {/* 3. REMÉDIOS RÁPIDOS / TOMADOS */}
         {type !== 'milagre' && (
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <label className="text-[11px] font-bold tracking-wider text-[var(--text-secondary)] uppercase flex items-center gap-1.5">
-              <Pill className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-              Remédios Tomados
-            </label>
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label className="form-label mb-0 flex items-center gap-1.5">
+                <Pill className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+                Remédios Rápidos
+              </label>
+              {medicationsTaken.length > 0 && (
+                <span className="badge badge-neutral normal-case text-[var(--text-primary)]">
+                  {medicationsTaken.length} {medicationsTaken.length === 1 ? 'selecionado' : 'selecionados'}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {medications.map(med => {
+                const isSelected = medicationsTaken.some(m => m.name.toLowerCase() === med.name.toLowerCase());
+                return (
+                  <button
+                    key={med.id}
+                    type="button"
+                    onClick={() => toggleMedication(med.name, med.dosage, med.id)}
+                    className={`text-xs px-3 py-1.5 rounded-[4px] border transition-all flex items-center gap-1.5 cursor-pointer ${
+                      isSelected
+                        ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-[var(--bg-primary)] font-semibold shadow-sm'
+                        : 'bg-[var(--card-bg)] border-[var(--card-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)]'
+                    }`}
+                  >
+                    <span>💊 {med.name}</span>
+                    {med.dosage && (
+                      <span className={`text-[10px] ${isSelected ? 'opacity-80' : 'text-[var(--text-muted)]'}`}>
+                        ({med.dosage})
+                      </span>
+                    )}
+                    {isSelected && <Check className="w-3 h-3" />}
+                  </button>
+                );
+              })}
+
+              {!isAddingCustomMed ? (
+                <button
+                  type="button"
+                  onClick={() => setIsAddingCustomMed(true)}
+                  className="text-xs px-2.5 py-1.5 rounded-[4px] border border-dashed border-[var(--card-border)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)] transition-all flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Outro remédio</span>
+                </button>
+              ) : (
+                <div className="flex items-center gap-1.5 p-1.5 bg-[var(--bg-secondary)] rounded-[6px] border border-[var(--card-border)] flex-wrap">
+                  <input
+                    type="text"
+                    placeholder="Nome"
+                    value={customMedName}
+                    onChange={e => setCustomMedName(e.target.value)}
+                    autoFocus
+                    className="input-field text-xs py-1 px-2.5 w-32 h-[30px]"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Dose"
+                    value={customMedDosage}
+                    onChange={e => setCustomMedDosage(e.target.value)}
+                    className="input-field text-xs py-1 px-2 w-20 h-[30px]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleAddCustomMed()}
+                    className="btn btn-primary text-xs py-1 px-2.5 h-[30px]"
+                  >
+                    Adicionar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsAddingCustomMed(false)}
+                    className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+
             {medicationsTaken.length > 0 && (
-              <span className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-md border border-indigo-500/20">
-                {medicationsTaken.length} {medicationsTaken.length === 1 ? 'medicamento' : 'medicamentos'}
-              </span>
-            )}
-          </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                {medicationsTaken.map((m, idx) => (
+                  <div key={idx} className="p-2.5 rounded-[6px] bg-[var(--bg-secondary)] border border-[var(--card-border)] flex items-center justify-between gap-2.5">
+                    <div className="truncate">
+                      <p className="text-xs font-semibold text-[var(--text-primary)] truncate flex items-center gap-1">
+                        <span>💊</span> {m.name}
+                      </p>
+                      <p className="text-[10px] text-[var(--text-muted)]">{m.dosage || 'Sem dosagem'}</p>
+                    </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {medications.map(med => {
-              const isSelected = medicationsTaken.some(m => m.name.toLowerCase() === med.name.toLowerCase());
-              return (
-                <button
-                  key={med.id}
-                  type="button"
-                  onClick={() => toggleMedication(med.name, med.dosage, med.id)}
-                  className={`text-xs px-3 py-1.5 rounded-lg border transition-all flex items-center gap-1.5 ${
-                    isSelected
-                      ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-700 dark:text-indigo-300 font-medium shadow-sm'
-                      : 'bg-[var(--bg-secondary)] border-[var(--card-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)]'
-                  }`}
-                >
-                  <span>💊 {med.name}</span>
-                  {med.dosage && (
-                    <span className={`text-[10px] ${isSelected ? 'text-indigo-600/80 dark:text-indigo-300/80' : 'text-[var(--text-muted)]'}`}>
-                      ({med.dosage})
-                    </span>
-                  )}
-                  {isSelected && <Check className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />}
-                </button>
-              );
-            })}
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex items-center gap-1 bg-[var(--card-bg)] border border-[var(--card-border)] px-1 py-0.5 rounded-[4px]">
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateMedQuantity(idx, -1)}
+                          className="w-5 h-5 rounded-[3px] text-xs flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] cursor-pointer"
+                          title="Diminuir"
+                        >
+                          <Minus className="w-2.5 h-2.5" />
+                        </button>
+                        <span className="text-xs font-bold w-4 text-center text-[var(--text-primary)]">{m.quantity || 1}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateMedQuantity(idx, 1)}
+                          className="w-5 h-5 rounded-[3px] text-xs flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] cursor-pointer"
+                          title="Aumentar"
+                        >
+                          <Plus className="w-2.5 h-2.5" />
+                        </button>
+                      </div>
 
-            {!isAddingCustomMed ? (
-              <button
-                type="button"
-                onClick={() => setIsAddingCustomMed(true)}
-                className="text-xs px-2.5 py-1.5 rounded-lg border border-dashed border-[var(--card-border)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)] transition-all flex items-center gap-1"
-              >
-                <Plus className="w-3 h-3" />
-                <span>Outro remédio</span>
-              </button>
-            ) : (
-              <div className="flex items-center gap-1.5 p-1 bg-[var(--bg-secondary)] rounded-lg border border-[var(--card-border)] flex-wrap">
-                <input
-                  type="text"
-                  placeholder="Nome do remédio"
-                  value={customMedName}
-                  onChange={e => setCustomMedName(e.target.value)}
-                  autoFocus
-                  className="input-field text-xs py-1 px-2.5 w-32 h-[30px]"
-                />
-                <input
-                  type="text"
-                  placeholder="Dose"
-                  value={customMedDosage}
-                  onChange={e => setCustomMedDosage(e.target.value)}
-                  className="input-field text-xs py-1 px-2 w-20 h-[30px]"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleAddCustomMed()}
-                  className="btn btn-primary text-xs py-1 px-2.5 h-[30px]"
-                >
-                  Adicionar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsAddingCustomMed(false)}
-                  className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
+                      <select
+                        value={m.relief || 'total'}
+                        onChange={e => handleUpdateMedRelief(idx, e.target.value as ReliefLevel)}
+                        className="text-xs py-1 px-2 rounded-[4px] bg-[var(--card-bg)] border border-[var(--card-border)] text-[var(--text-primary)] outline-none cursor-pointer"
+                      >
+                        <option value="total">🌟 Total</option>
+                        <option value="partial">⚖️ Parcial</option>
+                        <option value="none">❌ Sem alívio</option>
+                      </select>
+
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveMed(idx)}
+                        className="p-1 rounded-[4px] text-[var(--text-muted)] hover:text-[var(--color-below)] hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        title="Remover"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>
-
-          {/* Doses & Alívio dos selecionados */}
-          {medicationsTaken.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-              {medicationsTaken.map((m, idx) => (
-                <div key={idx} className="p-2.5 sm:p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--card-border)] flex items-center justify-between gap-2.5 shadow-sm">
-                  <div className="truncate">
-                    <p className="text-xs font-semibold text-[var(--text-primary)] truncate flex items-center gap-1">
-                      <span>💊</span> {m.name}
-                    </p>
-                    <p className="text-[10px] text-[var(--text-muted)]">{m.dosage || 'Dose padrão'}</p>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <div className="flex items-center gap-1 bg-[var(--card-bg)] border border-[var(--card-border)] px-1 py-0.5 rounded-lg shadow-inner">
-                      <button
-                        type="button"
-                        onClick={() => handleUpdateMedQuantity(idx, -1)}
-                        className="w-5 h-5 rounded text-xs flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]"
-                        title="Diminuir"
-                      >
-                        <Minus className="w-2.5 h-2.5" />
-                      </button>
-                      <span className="text-xs font-bold w-4 text-center text-[var(--text-primary)]">{m.quantity || 1}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleUpdateMedQuantity(idx, 1)}
-                        className="w-5 h-5 rounded text-xs flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]"
-                        title="Aumentar"
-                      >
-                        <Plus className="w-2.5 h-2.5" />
-                      </button>
-                    </div>
-
-                    <select
-                      value={m.relief || 'total'}
-                      onChange={e => handleUpdateMedRelief(idx, e.target.value as ReliefLevel)}
-                      className="text-xs py-1 px-2 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] text-[var(--text-primary)] outline-none shadow-sm cursor-pointer"
-                    >
-                      <option value="total">🌟 Total</option>
-                      <option value="partial">⚖️ Parcial</option>
-                      <option value="none">❌ Sem alívio</option>
-                    </select>
-
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveMed(idx)}
-                      className="p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--color-below)] hover:bg-rose-500/10 transition-colors"
-                      title="Remover"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
         )}
 
-        {/* 4. GATILHOS ACIONADOS (SE TIPO FOR MILAGRE) */}
+        {/* 4. GATILHOS ACIONADOS (MODO MILAGRE) */}
         {type === 'milagre' && (
-          <div className="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/25 space-y-3 animate-in">
-            <div className="flex items-center justify-between flex-wrap gap-1">
-              <label className="text-[11px] font-bold tracking-wider text-emerald-800 dark:text-emerald-300 uppercase flex items-center gap-1.5">
-                <span>🎯</span>
-                <span>Gatilhos Acionados</span>
-              </label>
-              <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-                Quais gatilhos você ativou mas não deram crise?
-              </span>
-            </div>
-
+          <div className="p-4 rounded-[6px] bg-emerald-500/5 border border-emerald-500/25 space-y-3 animate-in">
+            <label className="form-label mb-0 text-emerald-800 dark:text-emerald-300">
+              🎯 Gatilhos Acionados
+            </label>
             <TagPicker
               label=""
               options={triggerSuggestions}
               selected={triggers}
               onChange={setTriggers}
-              placeholderCustom="Outro gatilho acionado..."
+              placeholderCustom="Outro gatilho..."
               onAddCustom={addCustomTrigger}
             />
           </div>
         )}
 
         {/* 5. DESCRIÇÃO / OBSERVAÇÕES */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <label className="text-[11px] font-bold tracking-wider text-[var(--text-secondary)] uppercase">
-              Descrição / Observações
-            </label>
-            <span className="text-[10px] text-[var(--text-muted)] font-normal hidden sm:inline">
-              Opcional • Contexto, alimentação, ambiente...
-            </span>
-          </div>
+        <div>
+          <label className="form-label">Descrição / Observações</label>
           <textarea
-            rows={4}
+            rows={3}
             value={notes}
             onChange={e => setNotes(e.target.value)}
-            placeholder={type === 'milagre' ? "O que você acha que aconteceu? 'Vai entender'..." : "Notas adicionais, contexto ou observações sobre o episódio..."}
-            className="input-field text-xs rounded-xl min-h-[96px] sm:min-h-[115px] resize-y leading-relaxed"
+            placeholder="Anotações clínicas ou contexto do dia..."
+            className="input-field text-xs min-h-[88px] resize-y leading-relaxed"
           />
         </div>
 
-        {/* 6. DETALHAMENTOS OPCIONAIS (SEMPRE VISÍVEL) */}
+        {/* 6. DETALHAMENTOS OPCIONAIS (SEMPRE VISÍVEL NO CORPO DO FORMULÁRIO) */}
         {type !== 'milagre' && (
-          <div className="border border-[var(--card-border)] rounded-xl bg-[var(--bg-secondary)]/40 overflow-hidden">
-            <div className="px-4 py-3 border-b border-[var(--card-border)] flex items-center gap-2 flex-wrap">
-              <Sparkles className="w-4 h-4 text-[var(--text-secondary)]" />
-              <span className="text-xs font-semibold text-[var(--text-primary)]">
-                Intensidade, Local, Sintomas e Gatilhos
-              </span>
-              <span className="text-[10px] text-[var(--text-muted)] font-normal hidden sm:inline">
-                • Opcional
-              </span>
+          <div className="border border-[var(--card-border)] rounded-[6px] bg-[var(--bg-secondary)]/50 overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-[var(--card-border)] bg-[var(--bg-secondary)] flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                  Detalhamento Clínico
+                </span>
+              </div>
+              <span className="text-[11px] text-[var(--text-muted)]">Opcional</span>
             </div>
 
             <div className="p-4 space-y-4">
-              {/* Intensidade da Dor */}
-              <div className="space-y-2 p-3 sm:p-3.5 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)]">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold tracking-wider text-[var(--text-secondary)] uppercase">
-                    Intensidade da Dor (1 a 10)
-                  </label>
-                  {intensity !== null ? (
-                    <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${currentColor?.bg} ${currentColor?.text} ${currentColor?.border}`}>
-                      {intensity}/10 • {currentColor?.label}
+              {/* Intensidade + Local side by side on desktop */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                {/* Intensidade da Dor */}
+                <div className="lg:col-span-7 space-y-2 p-3.5 rounded-[6px] bg-[var(--card-bg)] border border-[var(--card-border)]">
+                  <div className="flex items-center justify-between">
+                    <label className="form-label mb-0">Intensidade da Dor (1 a 10)</label>
+                    {intensity !== null ? (
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${currentColor?.bg} ${currentColor?.text} ${currentColor?.border}`}>
+                        {intensity}/10 • {currentColor?.label}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] text-[var(--text-muted)]">Não informada</span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-10 gap-1">
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => {
+                      const isSelected = intensity === num;
+                      return (
+                        <button
+                          key={num}
+                          type="button"
+                          onClick={() => handleIntensityClick(num)}
+                          className={`h-9 rounded-[4px] text-xs font-bold transition-all cursor-pointer ${
+                            isSelected
+                              ? 'bg-[var(--color-primary)] text-[var(--bg-primary)] border border-[var(--color-primary)] shadow-sm'
+                              : 'bg-[var(--bg-secondary)] border border-[var(--card-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)]'
+                          }`}
+                        >
+                          {num}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Local da Dor */}
+                <div className="lg:col-span-5 space-y-2 p-3.5 rounded-[6px] bg-[var(--card-bg)] border border-[var(--card-border)]">
+                  <div className="flex items-center justify-between">
+                    <label className="form-label mb-0">Local da Dor</label>
+                    <span className="text-[11px] text-[var(--text-muted)]">
+                      {painLocation === 'mista' ? 'Bilateral' : painLocation === 'esquerda' ? 'Esquerdo' : painLocation === 'direita' ? 'Direito' : 'Não informado'}
                     </span>
-                  ) : (
-                    <span className="text-xs text-[var(--text-muted)]">Não informada</span>
-                  )}
-                </div>
+                  </div>
 
-                <div className="grid grid-cols-10 gap-1 sm:gap-1.5">
-                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => {
-                    const isSelected = intensity === num;
-                    return (
-                      <button
-                        key={num}
-                        type="button"
-                        onClick={() => handleIntensityClick(num)}
-                        className={`h-9 sm:h-10 rounded-lg text-xs font-bold transition-all ${
-                          isSelected
-                            ? 'bg-[var(--color-primary)] text-[var(--bg-primary)] border border-[var(--color-primary)] shadow-md scale-105'
-                            : 'bg-[var(--bg-secondary)] border border-[var(--card-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)]'
-                        }`}
-                      >
-                        {num}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Local da Dor */}
-              <div className="space-y-2 p-3 sm:p-3.5 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)]">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold tracking-wider text-[var(--text-secondary)] uppercase">
-                    Local da Dor
-                  </label>
-                  {painLocation ? (
-                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full border bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30">
-                      {painLocation === 'mista' ? 'Mista (Bilateral)' : painLocation === 'esquerda' ? 'Lado Esquerdo' : 'Lado Direito'}
-                    </span>
-                  ) : (
-                    <span className="text-xs text-[var(--text-muted)]">Não informado</span>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'esquerda' as PainLocation, label: 'Esquerda', icon: '⬅️' },
-                    { id: 'direita' as PainLocation, label: 'Direita', icon: '➡️' },
-                    { id: 'mista' as PainLocation, label: 'Mista', icon: '↔️' }
-                  ].map(opt => {
-                    const isSelected = painLocation === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setPainLocation(isSelected ? null : opt.id)}
-                        className={`h-9 sm:h-10 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
-                          isSelected
-                            ? 'bg-[var(--color-primary)] text-[var(--bg-primary)] border border-[var(--color-primary)] shadow-sm scale-[1.02]'
-                            : 'bg-[var(--bg-secondary)] border border-[var(--card-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)]'
-                        }`}
-                      >
-                        <span>{opt.icon}</span>
-                        <span>{opt.label}</span>
-                      </button>
-                    );
-                  })}
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {[
+                      { id: 'esquerda' as PainLocation, label: 'Esquerda', icon: '⬅️' },
+                      { id: 'direita' as PainLocation, label: 'Direita', icon: '➡️' },
+                      { id: 'mista' as PainLocation, label: 'Mista', icon: '↔️' }
+                    ].map(opt => {
+                      const isSelected = painLocation === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setPainLocation(isSelected ? null : opt.id)}
+                          className={`h-9 rounded-[4px] text-xs font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                            isSelected
+                              ? 'bg-[var(--color-primary)] text-[var(--bg-primary)] border border-[var(--color-primary)] shadow-sm'
+                              : 'bg-[var(--bg-secondary)] border border-[var(--card-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)]'
+                          }`}
+                        >
+                          <span>{opt.icon}</span>
+                          <span>{opt.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
@@ -737,22 +714,22 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
           </div>
         )}
 
-        {/* 7. BARRA DE SALVAR */}
-        <div className="pt-5 sm:pt-6 border-t border-[var(--card-border)] flex items-center justify-between flex-wrap gap-3">
+        {/* 7. BARRA DE AÇÕES */}
+        <div className="pt-4 border-t border-[var(--card-border)] flex items-center justify-between flex-wrap gap-3">
           <div className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
             {existingCrisis && (
-              <span className="text-amber-700 dark:text-amber-300 font-medium flex items-center gap-1.5">
-                <Pencil className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                <span>Alterando registro do dia <strong>{formatDateFull(selectedDate)}</strong></span>
+              <span className="text-amber-800 dark:text-amber-300 font-medium flex items-center gap-1.5">
+                <Pencil className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
+                <span>Alterando registro de <strong>{formatDateFull(selectedDate)}</strong></span>
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 ml-auto">
             <button
               type="button"
               onClick={() => setExpanded(false)}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--card-border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--card-border-hover)] transition-all cursor-pointer"
+              className="btn btn-secondary text-xs py-2 px-3.5"
             >
               Cancelar
             </button>
@@ -761,7 +738,7 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
               <button
                 type="button"
                 onClick={handleDelete}
-                className="px-3 py-2 rounded-xl text-xs font-semibold border border-rose-500/20 bg-rose-500/10 text-[var(--color-below)] hover:bg-rose-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
+                className="btn btn-danger text-xs py-2 px-3"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Excluir</span>
@@ -771,10 +748,10 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`text-xs py-2 px-5 rounded-xl shadow-md font-semibold transition-all active:scale-95 flex items-center gap-2 cursor-pointer ${
+              className={`btn text-xs py-2 px-5 cursor-pointer ${
                 existingCrisis
-                  ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold shadow-amber-500/20'
-                  : 'btn btn-primary'
+                  ? 'bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold shadow-sm'
+                  : 'btn-primary'
               }`}
             >
               <Save className="w-3.5 h-3.5" />
@@ -784,7 +761,6 @@ export const CrisisForm: React.FC<CrisisFormProps> = ({
         </div>
 
       </form>
-
     </div>
   );
 };

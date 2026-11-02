@@ -10,20 +10,20 @@ export const ToastContainer: React.FC = () => {
   return (
     <div className="fixed bottom-20 sm:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
       {notifications.map(n => {
-        let bg = 'bg-[var(--card-bg)] border-[var(--card-border)] text-[var(--text-primary)]';
+        let border = 'border-[var(--card-border)]';
         let Icon = Info;
-        let iconColor = 'text-sky-500';
+        let iconColor = 'text-sky-600 dark:text-sky-400';
 
         if (n.type === 'success') {
-          bg = 'bg-[var(--card-bg)] border-emerald-500/30 text-[var(--text-primary)]';
+          border = 'border-emerald-500/40';
           Icon = CheckCircle2;
-          iconColor = 'text-emerald-500';
+          iconColor = 'text-[var(--color-above)]';
         } else if (n.type === 'error') {
-          bg = 'bg-[var(--card-bg)] border-rose-500/30 text-[var(--text-primary)]';
+          border = 'border-rose-500/40';
           Icon = AlertCircle;
-          iconColor = 'text-rose-500';
+          iconColor = 'text-[var(--color-below)]';
         } else if (n.type === 'warning') {
-          bg = 'bg-[var(--card-bg)] border-amber-500/30 text-[var(--text-primary)]';
+          border = 'border-amber-500/40';
           Icon = AlertTriangle;
           iconColor = 'text-amber-500';
         }
@@ -31,15 +31,15 @@ export const ToastContainer: React.FC = () => {
         return (
           <div
             key={n.id}
-            className={`pointer-events-auto flex items-center justify-between p-3.5 rounded-lg border shadow-lg backdrop-blur-md transition-all duration-200 animate-in ${bg}`}
+            className={`pointer-events-auto glass flex items-center justify-between p-3.5 shadow-lg animate-in ${border}`}
           >
             <div className="flex items-center gap-2.5">
-              <Icon className={`w-4 h-4 flex-shrink-0 ${iconColor}`} />
-              <span className="text-xs font-medium leading-snug">{n.message}</span>
+              <Icon className={`w-4 h-4 shrink-0 ${iconColor}`} />
+              <span className="text-xs font-medium text-[var(--text-primary)] leading-snug">{n.message}</span>
             </div>
             <button
               onClick={() => dismissNotification(n.id)}
-              className="p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
+              className="p-1 rounded-[4px] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
