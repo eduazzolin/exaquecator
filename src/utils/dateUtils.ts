@@ -34,6 +34,33 @@ export const getTodayDateString = (): string => {
   return format(new Date(), 'yyyy-MM-dd');
 };
 
+export const getAccountStartDateString = (
+  userCreatedAt?: string | null,
+  crises?: { date: string }[]
+): string | null => {
+  if (userCreatedAt) {
+    const parsed =
+      userCreatedAt.length === 10
+        ? parseISO(`${userCreatedAt}T12:00:00`)
+        : new Date(userCreatedAt);
+    if (isValid(parsed)) {
+      return format(parsed, 'yyyy-MM-dd');
+    }
+  }
+
+  if (crises && crises.length > 0) {
+    const validDates = crises
+      .map(c => c.date)
+      .filter((d): d is string => Boolean(d && d.length >= 10))
+      .sort();
+    if (validDates.length > 0) {
+      return validDates[0];
+    }
+  }
+
+  return null;
+};
+
 export const getDaysSinceLastCrisis = (crises: { date: string; type?: string | null }[]): {
   days: number | null;
   latestDate: string | null;

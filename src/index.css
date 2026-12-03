@@ -377,6 +377,14 @@ h1, h2, h3, h4, .font-display {
   background-color: var(--bg-secondary);
 }
 
+.progress-segment.segment-pre-account {
+  background-color: #d4d4d8;
+}
+
+:root.dark .progress-segment.segment-pre-account {
+  background-color: #3f3f46;
+}
+
 /* Budgeter Formal Table */
 .table-container {
   width: 100%;

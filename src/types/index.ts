@@ -50,6 +50,7 @@ export interface UserProfile {
   displayName?: string | null;
   photoURL?: string | null;
   isAnonymous?: boolean;
+  createdAt?: string | null;
 }
 
 export interface AppNotification {

@@ -24,6 +24,20 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const getOrInitLocalUserCreatedAt = (uid: string, forceInit = false): string | null => {
+  const key = `enxaquecator_user_created_${uid}`;
+  const stored = localStorage.getItem(key);
+  if (stored) return stored;
+
+  const hasExistingCrises = Boolean(localStorage.getItem('enxaquecator_crises_v3'));
+  if (forceInit || !hasExistingCrises) {
+    const now = new Date().toISOString();
+    localStorage.setItem(key, now);
+    return now;
+  }
+  return null;
+};
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(() => {
     const cached = localStorage.getItem('enxaquecator_auth_user');
@@ -39,12 +53,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser: User | null) => {
       if (firebaseUser) {
+        const rawCreationTime = firebaseUser.metadata?.creationTime;
+        const parsedCreation = rawCreationTime ? new Date(rawCreationTime) : null;
+        const createdAt =
+          parsedCreation && !isNaN(parsedCreation.getTime())
+            ? parsedCreation.toISOString()
+            : null;
+
         const profile: UserProfile = {
           uid: firebaseUser.uid,
           email: firebaseUser.email,
           displayName: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Usuário',
           photoURL: firebaseUser.photoURL,
-          isAnonymous: firebaseUser.isAnonymous
+          isAnonymous: firebaseUser.isAnonymous,
+          createdAt
         };
         setUser(profile);
         localStorage.setItem('enxaquecator_auth_user', JSON.stringify(profile));
@@ -60,11 +82,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signInWithGoogle = async () => {
     if (!isFirebaseConfigured || !auth || !googleProvider) {
+      const uid = 'local-google-user';
       const demoProfile: UserProfile = {
-        uid: 'local-google-user',
+        uid,
         email: 'usuario@google.local',
         displayName: 'Conta Google (Local)',
-        isAnonymous: false
+        isAnonymous: false,
+        createdAt: getOrInitLocalUserCreatedAt(uid)
       };
       setUser(demoProfile);
       localStorage.setItem('enxaquecator_auth_user', JSON.stringify(demoProfile));
@@ -76,11 +100,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signInWithEmail = async (email: string, pass: string) => {
     if (!isFirebaseConfigured || !auth) {
       const name = email.split('@')[0] || 'Usuário';
+      const uid = `local-${email.replace(/[^a-zA-Z0-9]/g, '_')}`;
       const demoProfile: UserProfile = {
-        uid: `local-${email.replace(/[^a-zA-Z0-9]/g, '_')}`,
+        uid,
         email,
         displayName: name.charAt(0).toUpperCase() + name.slice(1),
-        isAnonymous: false
+        isAnonymous: false,
+        createdAt: getOrInitLocalUserCreatedAt(uid)
       };
       setUser(demoProfile);
       localStorage.setItem('enxaquecator_auth_user', JSON.stringify(demoProfile));
@@ -92,11 +118,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signUpWithEmail = async (email: string, pass: string) => {
     if (!isFirebaseConfigured || !auth) {
       const name = email.split('@')[0] || 'Usuário';
+      const uid = `local-${email.replace(/[^a-zA-Z0-9]/g, '_')}`;
       const demoProfile: UserProfile = {
-        uid: `local-${email.replace(/[^a-zA-Z0-9]/g, '_')}`,
+        uid,
         email,
         displayName: name.charAt(0).toUpperCase() + name.slice(1),
-        isAnonymous: false
+        isAnonymous: false,
+        createdAt: getOrInitLocalUserCreatedAt(uid, true)
       };
       setUser(demoProfile);
       localStorage.setItem('enxaquecator_auth_user', JSON.stringify(demoProfile));
@@ -107,11 +135,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signInAsGuest = async () => {
     if (!isFirebaseConfigured || !auth) {
+      const uid = 'local-guest-user';
       const guestProfile: UserProfile = {
-        uid: 'local-guest-user',
+        uid,
         email: null,
         displayName: 'Convidado Local',
-        isAnonymous: true
+        isAnonymous: true,
+        createdAt: getOrInitLocalUserCreatedAt(uid)
       };
       setUser(guestProfile);
       localStorage.setItem('enxaquecator_auth_user', JSON.stringify(guestProfile));

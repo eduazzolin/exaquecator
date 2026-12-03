@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { CrisisRecord } from '../../types';
 import { IntensityBadge } from '../common/IntensityBadge';
-import { formatDateFull, getDaysSinceLastCrisis } from '../../utils/dateUtils';
+import {
+  formatDateFull,
+  getDaysSinceLastCrisis,
+  getAccountStartDateString
+} from '../../utils/dateUtils';
 import { formatPeriod } from '../../utils/constants';
 import {
   ChevronLeft,
@@ -35,6 +39,7 @@ import {
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useData } from '../../context/DataContext';
+import { useAuth } from '../../context/AuthContext';
 
 interface CalendarViewProps {
   crises: CrisisRecord[];
@@ -54,6 +59,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   onEditInForm
 }) => {
   const { deleteCrisis } = useData();
+  const { user } = useAuth();
+  const accountStartDateStr = getAccountStartDateString(user?.createdAt, crises);
 
   const [internalSelectedDay, setInternalSelectedDay] = useState<string | null>(null);
 
@@ -267,6 +274,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
               const dStr = format(d, 'yyyy-MM-dd');
               const dayRec = crises.find(c => c.date === dStr);
               const isFuture = isAfter(startOfDay(d), todayStart);
+              const isBeforeStart = Boolean(accountStartDateStr && dStr < accountStartDateStr);
 
               let segClass = 'segment-positive';
               if (dayRec) {
@@ -274,6 +282,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 else if (dayRec.type === 'presenca') segClass = 'segment-presenca';
                 else if (dayRec.type === 'aura') segClass = 'segment-aura';
                 else segClass = 'segment-negative';
+              } else if (isBeforeStart) {
+                segClass = 'segment-pre-account';
               } else if (isFuture) {
                 segClass = 'segment-future';
               }
@@ -282,7 +292,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 <div
                   key={dStr}
                   className={`progress-segment ${segClass}`}
-                  title={`${format(d, 'dd/MM')}: ${dayRec ? (dayRec.type || 'Episódio') : isFuture ? 'Dia futuro' : 'Sem dor'}`}
+                  title={`${format(d, 'dd/MM')}: ${
+                    dayRec
+                      ? (dayRec.type || 'Episódio')
+                      : isBeforeStart
+                      ? 'Anterior à criação da conta'
+                      : isFuture
+                      ? 'Dia futuro'
+                      : 'Sem dor'
+                  }`}
                 />
               );
             })}
@@ -309,9 +327,14 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
               const crisis = dayCrises[0];
               const intensity = crisis?.intensity ?? null;
               const crisisType = crisis?.type ?? (crisis ? 'dor' : null);
+              const isBeforeAccountStart = Boolean(
+                accountStartDateStr && formattedDayStr < accountStartDateStr
+              );
 
               // Background cell fill color based on category (Mandatory Rule 1.5)
-              let cellBgColor = 'bg-[var(--card-bg)] border-[var(--card-border)] text-[var(--text-secondary)]';
+              let cellBgColor = isBeforeAccountStart
+                ? 'bg-zinc-200/80 dark:bg-zinc-800/80 border-zinc-300/80 dark:border-zinc-700/60 text-zinc-400 dark:text-zinc-500'
+                : 'bg-[var(--card-bg)] border-[var(--card-border)] text-[var(--text-secondary)]';
               let typeBadge = null;
 
               if (crisis) {
@@ -342,6 +365,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
               return (
                 <button
                   key={day.toISOString()}
+                  title={isBeforeAccountStart && !crisis ? 'Anterior à criação da conta' : undefined}
                   onClick={() => {
                     if (selectedCalendarDay === formattedDayStr) {
                       setSelectedCalendarDay(null);
@@ -434,6 +458,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-[2px] bg-[var(--card-bg)] border border-[var(--card-border)]" />
               <span>Sem Registro</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-[2px] bg-zinc-200/90 dark:bg-zinc-800/90 border border-zinc-300 dark:border-zinc-700" />
+              <span>Antes da Conta</span>
             </div>
           </div>
         </div>
@@ -597,9 +625,17 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             </div>
           ) : (
             <div className="py-4 text-center space-y-1">
-              <CheckCircle2 className="w-6 h-6 text-[var(--color-above)] mx-auto" />
+              <CheckCircle2
+                className={`w-6 h-6 mx-auto ${
+                  selectedCalendarDay && accountStartDateStr && selectedCalendarDay < accountStartDateStr
+                    ? 'text-[var(--text-muted)]'
+                    : 'text-[var(--color-above)]'
+                }`}
+              />
               <p className="text-xs font-semibold text-[var(--text-primary)]">
-                Nenhum registro salvo para este dia
+                {selectedCalendarDay && accountStartDateStr && selectedCalendarDay < accountStartDateStr
+                  ? 'Dia anterior à criação da conta'
+                  : 'Nenhum registro salvo para este dia'}
               </p>
               <p className="text-[11px] text-[var(--text-muted)]">
                 Clique em &quot;Registrar este Dia&quot; para adicionar um episódio.
